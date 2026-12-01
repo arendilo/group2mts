@@ -21,6 +21,23 @@ object ReminderScheduler {
 
     private const val REQUEST_CODE = 1001
 
+    // Custom reminder window (minutes since midnight), set from the Profile page.
+    private const val KEY_START_MIN = "reminder_start_min"
+    private const val KEY_END_MIN = "reminder_end_min"
+
+    fun getStartMinutes(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_START_MIN, START_HOUR * 60)
+
+    fun getEndMinutes(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_END_MIN, END_HOUR * 60)
+
+    fun setWindow(context: Context, startMin: Int, endMin: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_START_MIN, startMin).putInt(KEY_END_MIN, endMin).apply()
+    }
+
     fun schedule(context: Context) {
         createChannel(context)
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

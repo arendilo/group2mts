@@ -17,8 +17,11 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (!ReminderScheduler.isEnabled(context)) return
 
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        if (hour < ReminderScheduler.START_HOUR || hour >= ReminderScheduler.END_HOUR) return
+        val now = Calendar.getInstance()
+        val nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        if (nowMin < ReminderScheduler.getStartMinutes(context) ||
+            nowMin >= ReminderScheduler.getEndMinutes(context)
+        ) return
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
