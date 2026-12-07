@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.group2mts.data.HydrationRepository
 import com.example.group2mts.data.SupabaseProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -62,7 +61,7 @@ class LoginActivity : AppCompatActivity() {
                     auth.resetPasswordForEmail(emailInput)
                     toast("Password reset email sent")
                 } catch (e: Exception) {
-                    toast(e.message ?: "Could not send reset email")
+                    toast(friendlyError(e, "Could not send the reset email. Please try again."))
                 }
             }
         }
@@ -86,7 +85,7 @@ class LoginActivity : AppCompatActivity() {
                             }
                             // navigation happens in the sessionStatus collector
                         } catch (e: Exception) {
-                            toast(e.message ?: "Login failed")
+                            toast(friendlyError(e, "Login failed. Please try again."))
                             btnLogin.isEnabled = true
                         }
                     }
@@ -100,7 +99,7 @@ class LoginActivity : AppCompatActivity() {
                 try {
                     auth.signInWith(Google)
                 } catch (e: Exception) {
-                    toast(e.message ?: "Google sign-in failed")
+                    toast(friendlyError(e, "Google sign-in failed. Please try again."))
                 }
             }
         }
@@ -123,12 +122,11 @@ class LoginActivity : AppCompatActivity() {
         lifecycleScope.launch {
             // A brand new account (for example Google sign up) has no gender yet, so it still
             // needs onboarding. If the profile cannot be read, go to the dashboard anyway.
-            val needsOnboarding = try {
-                HydrationRepository().getProfile().gender == null
-            } catch (e: Exception) {
-                false
+            val target = if (needsOnboarding()) {
+                OnboardingActivity::class.java
+            } else {
+                MainActivity::class.java
             }
-            val target = if (needsOnboarding) OnboardingActivity::class.java else MainActivity::class.java
             startActivity(Intent(this@LoginActivity, target))
             finishAffinity()
         }

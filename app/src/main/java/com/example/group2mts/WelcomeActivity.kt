@@ -35,7 +35,12 @@ class WelcomeActivity : AppCompatActivity() {
             val auth = SupabaseProvider.client.auth
             auth.awaitInitialization()
             if (auth.currentSessionOrNull() != null) {
-                startActivity(Intent(this@WelcomeActivity, MainActivity::class.java))
+                val target = if (needsOnboarding()) {
+                    OnboardingActivity::class.java
+                } else {
+                    MainActivity::class.java
+                }
+                startActivity(Intent(this@WelcomeActivity, target))
                 finish()
             }
         }

@@ -168,7 +168,10 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun setupGoalRows() {
         val open = View.OnClickListener {
-            startActivity(Intent(this, OnboardingActivity::class.java))
+            startActivity(
+                Intent(this, OnboardingActivity::class.java)
+                    .putExtra(OnboardingActivity.EXTRA_EDIT_MODE, true)
+            )
         }
         listOf(R.id.rowSex, R.id.rowWeight, R.id.rowActivity, R.id.rowGoal).forEach {
             findViewById<View>(it).setOnClickListener(open)

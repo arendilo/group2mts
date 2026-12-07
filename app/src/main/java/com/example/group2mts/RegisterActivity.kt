@@ -45,12 +45,14 @@ class RegisterActivity : AppCompatActivity() {
             val name = findViewById<TextInputEditText>(R.id.etFullName).text.toString().trim()
             val emailInput = findViewById<TextInputEditText>(R.id.etEmail).text.toString().trim()
             val passwordInput = findViewById<TextInputEditText>(R.id.etPassword).text.toString()
+            val confirmInput = findViewById<TextInputEditText>(R.id.etConfirmPassword).text.toString()
 
             // TODO: validate input and register once the auth backend is decided
             when {
                 name.isEmpty() -> toast("Please enter your name")
                 !Patterns.EMAIL_ADDRESS.matcher(emailInput).matches() -> toast("Enter a valid email")
                 passwordInput.length < 6 -> toast("Password must be at least 6 characters")
+                passwordInput != confirmInput -> toast("Passwords don't match")
                 else -> register(btnCreate, name, emailInput, passwordInput)
             }
         }
@@ -61,7 +63,7 @@ class RegisterActivity : AppCompatActivity() {
                 try {
                     auth.signInWith(Google)
                 } catch (e: Exception) {
-                    toast(e.message ?: "Google sign-in failed")
+                    toast(friendlyError(e, "Google sign-in failed. Please try again."))
                 }
             }
         }
@@ -93,7 +95,7 @@ class RegisterActivity : AppCompatActivity() {
                     finish()
                 }
             } catch (e: Exception) {
-                toast(e.message ?: "Registration failed")
+                toast(friendlyError(e, "Registration failed. Please try again."))
                 button.isEnabled = true
             }
         }

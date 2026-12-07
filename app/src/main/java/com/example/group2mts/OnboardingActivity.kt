@@ -57,12 +57,18 @@ class OnboardingActivity : AppCompatActivity() {
     private var heightVals = emptyList<Double>()
 
     private var isMetric = true
-    private var gender = "female"
+    private var gender: String? = null
+    private var editMode = false
     private var level = ActivityLevel.Medium
     private var customMode = false
     private var goalMl = 2000
 
     private val repo = HydrationRepository()
+
+    companion object {
+        /** Pass true to open this screen from Profile: prefilled, and it closes after saving. */
+        const val EXTRA_EDIT_MODE = "edit_mode"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +103,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         setupDob()
         applyUnits(58.0, 165.0)
-        setGender("female")
+        setGender(null)
         tvActivity.text = level.label
         setUnits(true)
         setGoalMode(false)
@@ -137,6 +143,44 @@ class OnboardingActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.rowActivity).setOnClickListener { showActivitySheet() }
         findViewById<MaterialButton>(R.id.btnContinue).setOnClickListener { saveAndContinue() }
+
+        editMode = intent.getBooleanExtra(EXTRA_EDIT_MODE, false)
+        if (editMode) loadForEdit()
+    }
+
+    // Edit mode (opened from Profile)
+
+    private fun loadForEdit() {
+        val btn = findViewById<MaterialButton>(R.id.btnContinue)
+        btn.text = "Save"
+        btn.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val p = repo.getProfile()
+                gender = p.gender?.lowercase(Locale.US)
+                setGender(gender)
+                p.dateOfBirth
+                    ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                    ?.let { setDob(it) }
+                applyUnits(p.weightKg, p.heightCm ?: 165.0)
+                level = ActivityLevel.entries.firstOrNull { it.dbValue == p.activityLevel }
+                    ?: ActivityLevel.Medium
+                tvActivity.text = level.label
+                goalMl = p.customGoalMl.coerceIn(1000, 6000)
+                setGoalMode(!p.autoRecalculate)
+                btn.isEnabled = true
+            } catch (e: Exception) {
+                toast("Couldn't load your details. Please try again.")
+                finish()
+            }
+        }
+    }
+
+    private fun setDob(d: LocalDate) {
+        val yearIndex = years.indexOf(d.year).let { if (it < 0) years.size - 1 else it }
+        pMonth.setItems((1..12).map { two(it) }, d.monthValue - 1)
+        pYear.setItems(years.map { it.toString() }, yearIndex)
+        refreshDays(d.dayOfMonth - 1)
     }
 
     // Date of birth
@@ -208,7 +252,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     // Gender
 
-    private fun setGender(g: String) {
+    private fun setGender(g: String?) {
         gender = g
         styleSelected(cardMale, g == "male")
         styleSelected(cardFemale, g == "female")
@@ -289,8 +333,16 @@ class OnboardingActivity : AppCompatActivity() {
         val month = pMonth.currentIndex().coerceIn(0, 11) + 1
         val day = pDay.currentIndex() + 1
 
-        val genderValue = gender
-        val dobValue = LocalDate.of(year, month, day).toString()
+        val genderValue = gender ?: run {
+            toast("Please choose your gender")
+            return
+        }
+        val dob = LocalDate.of(year, month, day)
+        if (dob.isAfter(LocalDate.now())) {
+            toast("Date of birth can't be in the future")
+            return
+        }
+        val dobValue = dob.toString()
         val weightValue = weightKg()
         val heightValue = heightCm()
         val activityValue = level.dbValue
@@ -309,18 +361,33 @@ class OnboardingActivity : AppCompatActivity() {
                     set("auto_recalculate", autoValue)
                     set("custom_goal_ml", goalValue)
                 }
-                startActivity(Intent(this@OnboardingActivity, RemindersActivity::class.java))
+                // An update that RLS blocks reports success but changes nothing, so read it back
+                val saved = repo.getProfile()
+                if (saved.gender != genderValue ||
+                    saved.activityLevel != activityValue ||
+                    saved.autoRecalculate != autoValue ||
+                    saved.customGoalMl != goalValue
+                ) {
+                    error("Not saved: the database ignored the update (check the profiles UPDATE policy)")
+                }
+                if (editMode) {
+                    toast("Saved")
+                } else {
+                    startActivity(Intent(this@OnboardingActivity, RemindersActivity::class.java))
+                }
                 finish()
             } catch (e: Exception) {
-                Toast.makeText(
-                    this@OnboardingActivity,
-                    e.message ?: "Failed to save",
-                    Toast.LENGTH_LONG
-                ).show()
+                val msg = e.message.orEmpty()
+                toast(
+                    if (msg.startsWith("Not saved")) msg
+                    else friendlyError(e, "Couldn't save your details. Please try again.")
+                )
                 btn.isEnabled = true
             }
         }
     }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     // Styling helpers
 
