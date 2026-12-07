@@ -35,13 +35,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-// One "sip" the user logged.
-// consumedMl = volume yang diminum, creditedMl = volume yang dihitung ke target
+// One "sip" the user logged. consumedMl = volume yang diminum (dan dihitung ke target)
 data class DrinkRecord(
     val name: String,
     val colorHex: String,
     val consumedMl: Int,
-    val creditedMl: Int,
     val time: LocalTime
 )
 class MainActivity : AppCompatActivity() {
@@ -58,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        BottomNav.setActive(this, R.id.navHome)
 
         // Keep content out from under the status bar, and push the nav bar above the gesture bar.
         val navBar = findViewById<View>(R.id.navBar)
@@ -126,7 +125,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.navHistory).setOnClickListener {
             startActivity(Intent(this, HistoryActivity::class.java))
         }
-        findViewById<View>(R.id.navGoals).setOnClickListener {
+        findViewById<View>(R.id.navShelf).setOnClickListener {
             startActivity(Intent(this, DrinkShelfActivity::class.java))
         }
         findViewById<View>(R.id.navProfile).setOnClickListener {
@@ -160,8 +159,7 @@ class MainActivity : AppCompatActivity() {
                     name = "Water",
                     category = "Water",
                     colorHex = "#1FB6D5",
-                    consumedMl = ml,
-                    factorPct = 100
+                    consumedMl = ml
                 )
                 reloadLogs()
                 toast("+$ml ml Water logged!")
@@ -257,7 +255,6 @@ class MainActivity : AppCompatActivity() {
         name = drinkName,
         colorHex = colorHex,
         consumedMl = consumedMl,
-        creditedMl = creditedMl,
         time = loggedAt?.let {
             OffsetDateTime.parse(it).atZoneSameInstant(ZoneId.systemDefault()).toLocalTime()
         } ?: LocalTime.now()
@@ -273,7 +270,7 @@ class MainActivity : AppCompatActivity() {
 
     // Re-draws everything that depends on `records`. Call it after any change.
     private fun render() {
-        val total = records.sumOf { it.creditedMl }
+        val total = records.sumOf { it.consumedMl }
         val percent = if (dailyGoalMl > 0) (total * 100 / dailyGoalMl).coerceAtMost(100) else 0
 
         findViewById<TextView>(R.id.tvTotal).text = String.format(Locale.US, "%,d ml", total)
@@ -307,11 +304,7 @@ class MainActivity : AppCompatActivity() {
             row.findViewById<MaterialCardView>(R.id.cardRecordIcon).setCardBackgroundColor(parsedColor)
 
             row.findViewById<TextView>(R.id.tvRecordAmount).text =
-                if (record.creditedMl == record.consumedMl) {
-                    String.format(Locale.US, "%,d ml", record.consumedMl)
-                } else {
-                    String.format(Locale.US, "%,d ml (%d cr.)", record.consumedMl, record.creditedMl)
-                }
+                String.format(Locale.US, "%,d ml", record.consumedMl)
             list.addView(row)
         }
     }

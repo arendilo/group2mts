@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/page_background"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,157 +14,195 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="8dp"
+            android:src="@drawable/ic_arrow_back" />
+
+        <TextView
+            style="@style/Widget.MTS.Text.Heading1"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btnBack"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Back"
-                android:src="@drawable/ic_arrow_back" />
-
-            <TextView
-                style="@style/Widget.MTS.Text.Heading2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="Time for a little glug" />
-        </LinearLayout>
+            android:layout_marginTop="8dp"
+            android:text="Time for a little glug."
+            android:textSize="28sp" />
 
         <TextView
             style="@style/Widget.MTS.Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Pick a drink and how much you had (ml)."
+            android:text="Water, tea, coffee... every sip has a story."
             android:textColor="@color/muted" />
 
-        <TextView
-            style="@style/Widget.MTS.Text.Caption"
-            android:layout_width="wrap_content"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MTS.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Widget.MTS.Text.BodyLarge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="What's in your cup?"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Widget.MTS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Let's give your sip the right credit." />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_otter_drink" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="CHOOSE DRINK"
-            android:textStyle="bold" />
-
-        <!-- Hardcoded 6 default beverages -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkWater"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
+            <TextView
+                style="@style/Widget.MTS.Text.BodyLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Water (100%)"
-                android:textSize="12sp" />
+                android:text="Choose your drink"
+                android:textStyle="bold" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkTea"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvAllDrinks"
+                style="@style/Widget.MTS.Text.Caption"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Green tea (90%)"
-                android:textSize="12sp" />
+                android:background="?attr/selectableItemBackground"
+                android:padding="4dp"
+                android:text="All drinks ›"
+                android:textColor="@color/on_background"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <LinearLayout
+        <HorizontalScrollView
+            android:id="@+id/scrollDrinks"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:scrollbars="none">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkCoffee"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:id="@+id/listDrinks"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Coffee (80%)"
-                android:textSize="12sp" />
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkJuice"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MTS.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Juice (95%)"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.MTS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Amount" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etAmountMl"
+                        style="@style/Widget.MTS.Text.Heading1"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="0"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="4"
+                        android:padding="0dp"
+                        android:text="250"
+                        android:textSize="32sp" />
+
+                    <TextView
+                        style="@style/Widget.MTS.Text.BodyLarge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ml"
+                        android:textColor="@color/muted"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkMilk"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Milk (90%)"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDrinkSoda"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:minHeight="44dp"
-                android:text="Soda (80%)"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/Widget.MTS.Text.Caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="AMOUNT (ML)"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAmt150"
+                android:id="@+id/btnAmt100"
                 style="@style/Widget.MTS.Button.Secondary.Dark"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:minHeight="40dp"
-                android:paddingHorizontal="0dp"
-                android:text="150 ml"
+                android:text="100 ml"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAmt200"
+                style="@style/Widget.MTS.Button.Secondary.Dark"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:minHeight="40dp"
+                android:text="200 ml"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -171,23 +210,11 @@
                 style="@style/Widget.MTS.Button.Secondary.Dark"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="3dp"
+                android:layout_marginEnd="3dp"
                 android:layout_weight="1"
                 android:minHeight="40dp"
-                android:paddingHorizontal="0dp"
                 android:text="250 ml"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAmt350"
-                style="@style/Widget.MTS.Button.Secondary.Dark"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:minHeight="40dp"
-                android:paddingHorizontal="0dp"
-                android:text="350 ml"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -195,44 +222,110 @@
                 style="@style/Widget.MTS.Button.Secondary.Dark"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:minHeight="40dp"
-                android:paddingHorizontal="0dp"
                 android:text="500 ml"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MTS.TextInputLayout"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/rowTime"
+            style="@style/Widget.MTS.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="16dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etAmountMl"
-                style="@style/Widget.MTS.EditText"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Custom amount in ml (e.g. 250)"
-                android:inputType="number"
-                android:text="250" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvCreditPreview"
-            style="@style/Widget.MTS.Text.Body"
-            android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_clock"
+                    app:tint="@color/on_background" />
+
+                <TextView
+                    style="@style/Widget.MTS.Text.BodyLarge"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Time"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTime"
+                    style="@style/Widget.MTS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_background" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/muted" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Credited hydration: 250 ml (100%)"
-            android:textStyle="bold" />
+            app:cardBackgroundColor="@color/accent_warning"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvCredit"
+                    style="@style/Widget.MTS.Text.Heading2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tvCreditSub"
+                    style="@style/Widget.MTS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/on_background" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSaveDrink"
-            style="@style/Widget.MTS.Button.Dark"
+            android:id="@+id/btnLog"
+            style="@style/Widget.MTS.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Log Drink" />
+            android:textColor="@color/white"
+            app:backgroundTint="@color/wave_blue" />
+
+        <TextView
+            style="@style/Widget.MTS.Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:text="A small sip makes a big difference." />
     </LinearLayout>
 </ScrollView>

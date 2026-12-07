@@ -4,9 +4,9 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlin.math.roundToInt
 
 class HydrationRepository {
     private val db = SupabaseProvider.client
@@ -27,6 +27,14 @@ class HydrationRepository {
             order("created_at", Order.ASCENDING)
         }.decodeList()
 
+    /** The account's drinks. A brand-new account with none gets the six starter drinks first. */
+    suspend fun getOrSeedBeverages(): List<Beverage> {
+        val existing = getBeverages()
+        if (existing.isNotEmpty()) return existing
+        STARTER_BEVERAGES.forEach { addBeverage(it) }
+        return getBeverages()
+    }
+
     suspend fun addBeverage(b: Beverage) {
         db.from("beverages").insert(b.copy(userId = uid))
     }
@@ -35,19 +43,48 @@ class HydrationRepository {
         db.from("beverages").delete { filter { eq("id", id) } }
     }
 
+    /**
+     * Removes a drink without touching history. Logs keep their own copy of the name,
+     * colour and amount, so they are detached first. That way a cascading foreign key
+     * can't take them along. Every step is read back, because a blocked write returns
+     * success with zero rows.
+     */
+    suspend fun removeBeverage(id: String) {
+        db.from("drink_logs").update(buildJsonObject { put("beverage_id", JsonNull) }) {
+            filter { eq("beverage_id", id) }
+        }
+        val stillLinked = db.from("drink_logs").select {
+            filter { eq("beverage_id", id) }
+            limit(1)
+        }.decodeList<DrinkLog>()
+        if (stillLinked.isNotEmpty()) {
+            error("Not removed: the logs could not be detached (check the drink_logs UPDATE policy)")
+        }
+
+        deleteBeverage(id)
+        if (getBeverages().any { it.id == id }) {
+            error("Not removed: the database ignored the delete (check the beverages DELETE policy)")
+        }
+    }
+
+    suspend fun updateBeverage(
+        id: String,
+        block: io.github.jan.supabase.postgrest.query.PostgrestUpdate.() -> Unit
+    ) = db.from("beverages").update(block) { filter { eq("id", id) } }
+
     // Drink logs
     suspend fun logDrink(
         name: String, category: String, colorHex: String,
-        consumedMl: Int, factorPct: Int, beverageId: String? = null,
-        loggedDate: String = java.time.LocalDate.now().toString()   // tanggal lokal
+        consumedMl: Int, beverageId: String? = null,
+        loggedDate: String = java.time.LocalDate.now().toString(),   // tanggal lokal
+        loggedAt: String? = null                                      // ISO instant; null = now()
     ) {
-        val credited = (consumedMl * factorPct / 100.0).roundToInt()
         db.from("drink_logs").insert(
             DrinkLog(
                 userId = uid, beverageId = beverageId, drinkName = name,
                 category = category, colorHex = colorHex, consumedMl = consumedMl,
-                hydrationFactorPct = factorPct, creditedMl = credited,
-                loggedDate = loggedDate
+                hydrationFactorPct = 100, creditedMl = consumedMl,   // kolom lama, selalu 1:1
+                loggedDate = loggedDate, loggedAt = loggedAt
             )
         )
     }
@@ -100,3 +137,18 @@ class HydrationRepository {
             }
         ).decodeAs<Int>()
 }
+
+private val STARTER_BEVERAGES = listOf(
+    Beverage(userId = "", name = "Water", subtitle = "Your everyday essential", category = "Water",
+        iconKey = "glass", colorHex = "#1FB6D5", isDefault = true),
+    Beverage(userId = "", name = "Green tea", subtitle = "Light & soothing", category = "Tea",
+        iconKey = "mug", colorHex = "#7FB685", isDefault = true),
+    Beverage(userId = "", name = "Coffee", subtitle = "Morning boost", category = "Coffee",
+        iconKey = "mug", colorHex = "#A68A7B", isDefault = true),
+    Beverage(userId = "", name = "Juice", subtitle = "Fruity refreshment", category = "Juice",
+        iconKey = "glass", colorHex = "#F3B562", isDefault = true),
+    Beverage(userId = "", name = "Milk", subtitle = "Creamy & nourishing", category = "Milk",
+        iconKey = "bottle", colorHex = "#9AD1EA", isDefault = true),
+    Beverage(userId = "", name = "Soda", subtitle = "Fizzy treat", category = "Soda",
+        iconKey = "cup", colorHex = "#E598A8", isDefault = true)
+)

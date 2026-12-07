@@ -96,7 +96,7 @@ class HistoryYearFragment : Fragment(R.layout.fragment_history_year) {
         endOfYear: LocalDate,
         hasElapsed: Boolean
     ) {
-        val totalCreditedMl = logs.sumOf { it.creditedMl }
+        val totalCreditedMl = logs.sumOf { it.consumedMl }
         val totalLitres = totalCreditedMl / 1000.0
         val elapsedDays = if (hasElapsed) {
             (ChronoUnit.DAYS.between(startOfYear, endOfYear).toInt() + 1).coerceAtLeast(1)
@@ -111,7 +111,7 @@ class HistoryYearFragment : Fragment(R.layout.fragment_history_year) {
                 runCatching { LocalDate.parse(it).monthValue - 1 }.getOrNull()
             }
             if (monthIndex != null && monthIndex in 0..11) {
-                monthlyTotalsMl[monthIndex] += log.creditedMl
+                monthlyTotalsMl[monthIndex] += log.consumedMl
             }
         }
 
@@ -179,11 +179,11 @@ class HistoryYearFragment : Fragment(R.layout.fragment_history_year) {
 
         val grouped = logs.groupBy { it.drinkName }
             .values
-            .sortedByDescending { group -> group.sumOf { it.creditedMl } }
+            .sortedByDescending { group -> group.sumOf { it.consumedMl } }
 
         grouped.forEachIndexed { index, group ->
             val first = group.first()
-            val litres = group.sumOf { it.creditedMl } / 1000.0
+            val litres = group.sumOf { it.consumedMl } / 1000.0
             yearBreakdown.addView(
                 host.createBreakdownCard(
                     colorHex = first.colorHex,

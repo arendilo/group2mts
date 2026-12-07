@@ -97,7 +97,7 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
         endOfMonth: LocalDate
     ) {
         val totalDaysCount = (endOfMonth.dayOfMonth - startOfMonth.dayOfMonth + 1).coerceAtLeast(1)
-        val totalCreditedMl = logs.sumOf { it.creditedMl }
+        val totalCreditedMl = logs.sumOf { it.consumedMl }
         val totalLitres = totalCreditedMl / 1000.0
         val dailyAvgMl = totalCreditedMl / totalDaysCount
 
@@ -108,7 +108,7 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
         val dailyValuesMl = mutableListOf<Int>()
         for (dayNum in 1..endOfMonth.dayOfMonth) {
             val dStr = host.selectedMonth.atDay(dayNum).toString()
-            val dayCredited = logsByDate[dStr]?.sumOf { it.creditedMl } ?: 0
+            val dayCredited = logsByDate[dStr]?.sumOf { it.consumedMl } ?: 0
             val dayGoal = targetsByDate[dStr]?.totalGoalMl ?: host.fallbackGoalMl
             if (dayCredited >= dayGoal && dayGoal > 0) goalDaysMet++
             dailyValuesMl.add(dayCredited)
@@ -159,11 +159,11 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
 
         val grouped = logs.groupBy { it.drinkName }
             .values
-            .sortedByDescending { group -> group.sumOf { it.creditedMl } }
+            .sortedByDescending { group -> group.sumOf { it.consumedMl } }
 
         grouped.forEachIndexed { index, group ->
             val first = group.first()
-            val litres = group.sumOf { it.creditedMl } / 1000.0
+            val litres = group.sumOf { it.consumedMl } / 1000.0
             monthBreakdown.addView(
                 host.createBreakdownCard(
                     colorHex = first.colorHex,

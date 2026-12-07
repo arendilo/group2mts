@@ -100,7 +100,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
 
     private fun renderDayGoalCard(root: View, logs: List<DrinkLog>, goalMl: Int) {
         val totalConsumed = logs.sumOf { it.consumedMl }
-        val totalCredited = logs.sumOf { it.creditedMl }
+        val totalCredited = logs.sumOf { it.consumedMl }
         val percent = if (goalMl > 0) (totalCredited * 100 / goalMl).coerceAtMost(100) else 0
 
         root.findViewById<TextView>(R.id.tvHistoryTotalMl).text =
@@ -144,7 +144,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
         }
 
         val bucketTotals = bucketKeys.associateWith { key ->
-            bucketLogs[key]?.sumOf { it.creditedMl } ?: 0
+            bucketLogs[key]?.sumOf { it.consumedMl } ?: 0
         }
         val maxScaleMl = maxOf(800, bucketTotals.values.maxOrNull() ?: 800).toFloat()
         val maxBarHeightDp = 114f
@@ -166,7 +166,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                 lp.height = host.dpToPx(maxBarHeightDp * ratio)
                 bar.radius = host.dpToPx(12f).toFloat()
 
-                val dominantHex = logsInBucket.maxByOrNull { it.creditedMl }?.colorHex
+                val dominantHex = logsInBucket.maxByOrNull { it.consumedMl }?.colorHex
                 val barColor = dominantHex?.let {
                     runCatching { Color.parseColor(it) }.getOrNull()
                 } ?: defaultActiveColor
@@ -195,12 +195,12 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
 
         val grouped = logs.groupBy { it.drinkName }
             .values
-            .sortedByDescending { group -> group.sumOf { it.creditedMl } }
+            .sortedByDescending { group -> group.sumOf { it.consumedMl } }
 
         grouped.forEachIndexed { index, group ->
             val first = group.first()
             val totalConsumed = group.sumOf { it.consumedMl }
-            val totalCredited = group.sumOf { it.creditedMl }
+            val totalCredited = group.sumOf { it.consumedMl }
 
             val subtitle = if (group.size == 1) {
                 val timeText = first.loggedAt?.let {

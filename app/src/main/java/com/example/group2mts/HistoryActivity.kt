@@ -49,11 +49,12 @@ class HistoryActivity : AppCompatActivity() {
             insets
         }
 
+        BottomNav.setActive(this, R.id.navHistory)
         findViewById<View>(R.id.navHome).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
-        findViewById<View>(R.id.navGoals).setOnClickListener {
+        findViewById<View>(R.id.navShelf).setOnClickListener {
             startActivity(Intent(this, DrinkShelfActivity::class.java))
         }
         findViewById<View>(R.id.navProfile).setOnClickListener {

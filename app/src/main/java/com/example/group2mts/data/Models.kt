@@ -26,9 +26,7 @@ data class Beverage(
     @SerialName("user_id") val userId: String,
     val name: String,
     val subtitle: String = "",
-    val category: String = "Custom",
-    @SerialName("hydration_factor_pct") val hydrationFactorPct: Int = 100,
-    @SerialName("default_amount_ml") val defaultAmountMl: Int = 250,
+    val category: String = "Other",
     @SerialName("icon_key") val iconKey: String = "water",
     @SerialName("color_hex") val colorHex: String = "#1FB6D5",
     @SerialName("is_default") val isDefault: Boolean = false

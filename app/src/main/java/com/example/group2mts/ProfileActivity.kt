@@ -69,14 +69,13 @@ class ProfileActivity : AppCompatActivity() {
         setContentView(R.layout.activity_profile)
 
         // Keep content below the status bar and push the nav bar above the gesture bar.
-        val navLeft = findViewById<View>(R.id.navLeft)
-        val navRight = findViewById<View>(R.id.navRight)
-        val navBasePadding = navLeft.paddingBottom
+        BottomNav.setActive(this, R.id.navProfile)
+        val navBar = findViewById<View>(R.id.navBar)
+        val navBasePadding = navBar.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, 0)
-            navLeft.updatePadding(bottom = navBasePadding + bars.bottom)
-            navRight.updatePadding(bottom = navBasePadding + bars.bottom)
+            navBar.updatePadding(bottom = navBasePadding + bars.bottom)
             insets
         }
 
