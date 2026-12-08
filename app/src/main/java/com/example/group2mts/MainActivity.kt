@@ -190,7 +190,8 @@ class MainActivity : AppCompatActivity() {
 
                 // 1. Load Profile & update greeting dynamically
                 val profile = repo.getProfile()
-                val displayName = profile.fullName.trim().ifEmpty { "Hydration Buddy" }
+//                val displayName = profile.fullName.trim().ifEmpty { "Hydration Buddy" }
+                val displayName = profile.fullName.trim().split(" ")[0].ifEmpty { "Hydration Buddy" }
                 findViewById<TextView>(R.id.tvGreeting).text = "Hey, $displayName!"
 
                 // 2. Fetch live external Weather API (Open-Meteo) & sync daily_hydration_targets
