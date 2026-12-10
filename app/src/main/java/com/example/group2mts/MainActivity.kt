@@ -9,7 +9,9 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
+import android.Manifest
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,12 +21,15 @@ import androidx.lifecycle.lifecycleScope
 import com.example.group2mts.data.DailyTarget
 import com.example.group2mts.data.DrinkLog
 import com.example.group2mts.data.HydrationRepository
+import com.example.group2mts.data.LocationHelper
 import com.example.group2mts.data.Profile
 import com.example.group2mts.data.StreakStats
 import com.example.group2mts.data.SupabaseProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
@@ -32,7 +37,9 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
+
 
 // One "sip" the user logged. consumedMl = volume yang diminum (dan dihitung ke target)
 data class DrinkRecord(
@@ -51,6 +58,13 @@ class MainActivity : AppCompatActivity() {
     private var logsLoaded = false
 
     private val timeFormat = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
+
+    private var loadJob: Job? = null
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+            loadToday()
+        }
     private lateinit var chips: Map<MaterialButton, Int>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,8 +148,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         render()
-        loadToday()
+        startWithLocation()
 
+    }
+
+    private fun startWithLocation() {
+        if (LocationHelper.hasPermission(this) || LocationHelper.alreadyAsked(this)) {
+            loadToday()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Local weather")
+            .setMessage(
+                "Gluggo uses your approximate location to check today's weather and adjust your water goal."
+            )
+            .setCancelable(false)
+            .setPositiveButton("Allow") { _, _ ->
+                LocationHelper.markAsked(this)
+                locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                LocationHelper.markAsked(this)
+                loadToday()
+            }
+            .show()
     }
 
     override fun onResume() {
@@ -179,7 +215,8 @@ class MainActivity : AppCompatActivity() {
 
     // Cek sesi, pastikan target hari ini ada, lalu ambil log hari ini
     private fun loadToday() {
-        lifecycleScope.launch {
+        loadJob?.cancel()
+        loadJob = lifecycleScope.launch {
             try {
                 val auth = SupabaseProvider.client.auth
                 auth.awaitInitialization()
@@ -189,19 +226,19 @@ class MainActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                // 1. Load Profile & update greeting dynamically
                 val profile = repo.getProfile()
-//                val displayName = profile.fullName.trim().ifEmpty { "Hydration Buddy" }
                 val displayName = profile.fullName.trim().split(" ")[0].ifEmpty { "Hydration Buddy" }
                 findViewById<TextView>(R.id.tvGreeting).text = "Hey, $displayName!"
 
-                // 2. Fetch live external Weather API (Open-Meteo) & sync daily_hydration_targets
-                val target = repo.ensureTodayTarget(profile)
+                val target = repo.ensureTodayTarget(profile) {
+                    LocationHelper.getCoordinates(this@MainActivity)
+                }
                 dailyGoalMl = target.totalGoalMl
                 renderWeatherCard(profile, target)
 
-                // 3. Load today's drink logs
                 reloadLogs()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 toast(e.message ?: "Failed to load data")
             }

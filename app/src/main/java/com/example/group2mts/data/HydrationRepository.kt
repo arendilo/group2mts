@@ -109,7 +109,8 @@ class HydrationRepository {
 
     suspend fun ensureTodayTarget(
         profile: Profile? = null,
-        forceRecalc: Boolean = false
+        forceRecalc: Boolean = false,
+        locate: suspend () -> Coordinates? = { null }
     ): DailyTarget {
         val today = java.time.LocalDate.now().toString()
         val existing = getTarget(today)
@@ -122,7 +123,13 @@ class HydrationRepository {
         var condition = existing?.weatherCondition
 
         if (weatherMissing) {
-            WeatherService.fetchTodayForecast()?.let {
+            val coords = locate()
+            val forecast = if (coords != null) {
+                WeatherService.fetchTodayForecast(coords.latitude, coords.longitude)
+            } else {
+                WeatherService.fetchTodayForecast()
+            }
+            forecast?.let {
                 temp = it.tempC
                 humidity = it.humidityPct
                 condition = it.condition
