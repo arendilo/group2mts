@@ -62,3 +62,10 @@ data class DrinkLog(
     @SerialName("logged_date") val loggedDate: String? = null,
     @SerialName("logged_at") val loggedAt: String? = null
 )
+
+@Serializable
+data class StreakStats(
+    @SerialName("current_streak") val currentStreak: Int = 0,
+    @SerialName("longest_streak") val longestStreak: Int = 0,
+    @SerialName("today_met") val todayMet: Boolean = false
+)

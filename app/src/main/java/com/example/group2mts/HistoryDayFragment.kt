@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.group2mts.data.DrinkLog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.datepicker.MaterialDatePicker
+import com.example.group2mts.data.StreakStats
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.Instant
@@ -27,6 +28,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+
 
 class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
 
@@ -48,9 +50,6 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
             insets
         }
         ViewCompat.requestApplyInsets(view)
-
-        //masih hardcodeddd!!
-        view.findViewById<TextView>(R.id.tvStreakDays).text = "4 days"
 
         view.findViewById<ImageButton>(R.id.btnCalendar).setOnClickListener {
             showCalendarPicker()
@@ -79,18 +78,29 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                 val endOfWeek = startOfWeek.plusDays(6)
 
                 val weekLogs = host.repo.getLogsBetween(startOfWeek.toString(), endOfWeek.toString())
-                val datesWithLogs = weekLogs.mapNotNull { it.loggedDate }.toSet()
+                val weekTargets = host.repo.getTargetsBetween(startOfWeek.toString(), endOfWeek.toString())
+                val goalByDate = weekTargets.associate { it.targetDate to it.totalGoalMl }
 
-                renderCalendarStrip(root, datesWithLogs)
+                val datesWithLogs = weekLogs.mapNotNull { it.loggedDate }.toSet()
+                val metDates = weekLogs.groupBy { it.loggedDate }
+                    .filter { (date, logs) ->
+                        val goal = goalByDate[date] ?: host.fallbackGoalMl
+                        date != null && goal > 0 && logs.sumOf { it.creditedMl } >= goal
+                    }.keys.filterNotNull().toSet()
+
+                renderCalendarStrip(root, datesWithLogs, metDates)
 
                 val selectedDateStr = host.selectedDate.toString()
                 val dayLogs = weekLogs.filter { it.loggedDate == selectedDateStr }
-                val target = host.repo.getTarget(selectedDateStr)
-                val goalMl = target?.totalGoalMl ?: host.fallbackGoalMl
+                val goalMl = goalByDate[selectedDateStr] ?: host.fallbackGoalMl
 
                 renderDayGoalCard(root, dayLogs, goalMl)
                 renderTodaysRhythm(root, dayLogs)
                 renderDayBreakdown(root, dayLogs)
+
+                val stats = runCatching { host.repo.getStreakStats() }.getOrDefault(StreakStats())
+                root.findViewById<TextView>(R.id.tvStreakDays).text =
+                    if (stats.currentStreak == 1) "1 day" else "${stats.currentStreak} days"
             } catch (e: Exception) {
                 renderCalendarStrip(root, emptySet())
                 host.toast(e.message ?: "Failed to load history")
@@ -224,7 +234,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
         }
     }
 
-    private fun renderCalendarStrip(root: View, datesWithLogs: Set<String>) {
+    private fun renderCalendarStrip(root: View, datesWithLogs: Set<String>, metDates: Set<String> = emptySet()) {
         val container = root.findViewById<LinearLayout>(R.id.layoutWeekDays)
         container.removeAllViews()
 
@@ -238,8 +248,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
             val tvDayLabel = dayView.findViewById<TextView>(R.id.tvDayLabel)
             val cardDateCircle = dayView.findViewById<MaterialCardView>(R.id.cardDateCircle)
             val tvDayNumber = dayView.findViewById<TextView>(R.id.tvDayNumber)
-            val dotHasRecord = dayView.findViewById<View>(R.id.dotHasRecord)
-
+            val dotHasRecord = dayView.findViewById<MaterialCardView>(R.id.dotHasRecord)
             val isToday = date == today
             val isSelected = date == host.selectedDate
             val hasRecord = datesWithLogs.contains(date.toString())
@@ -265,6 +274,12 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                 tvDayNumber.setTextColor(requireContext().getColor(R.color.on_background))
                 dotHasRecord.visibility = if (hasRecord) View.VISIBLE else View.INVISIBLE
             }
+
+            dotHasRecord.setCardBackgroundColor(
+                requireContext().getColor(
+                    if (metDates.contains(date.toString())) R.color.streak_orange else R.color.wave_blue
+                )
+            )
 
             dayView.setOnClickListener {
                 host.selectedDate = date

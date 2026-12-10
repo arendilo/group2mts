@@ -54,6 +54,20 @@
                         android:layout_height="wrap_content"
                         android:text="Hey, Alex!"
                         android:textSize="24sp" />
+                    <TextView
+                        android:id="@+id/tvStreakChip"
+                        style="@style/Widget.MTS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_streak_pill"
+                        android:paddingStart="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="4dp"
+                        android:textColor="@color/on_background"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton

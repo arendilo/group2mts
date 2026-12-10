@@ -20,6 +20,7 @@ import com.example.group2mts.data.DailyTarget
 import com.example.group2mts.data.DrinkLog
 import com.example.group2mts.data.HydrationRepository
 import com.example.group2mts.data.Profile
+import com.example.group2mts.data.StreakStats
 import com.example.group2mts.data.SupabaseProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -46,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private var dailyGoalMl = 2000
     private var records: List<DrinkRecord> = emptyList()
     private var isFirstResume = true
+
+    private var logsLoaded = false
 
     private val timeFormat = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
     private lateinit var chips: Map<MaterialButton, Int>
@@ -224,8 +227,39 @@ class MainActivity : AppCompatActivity() {
     }
 
     private suspend fun reloadLogs() {
+
+        val before = records.sumOf { it.consumedMl }
+        val firstLoad = !logsLoaded
+
         records = repo.getLogsForDate(LocalDate.now().toString()).map { it.toRecord() }
+        logsLoaded = true
         render()
+
+        val stats = runCatching { repo.getStreakStats() }.getOrNull()
+        updateStreakChip(stats)
+
+        val after = records.sumOf { it.consumedMl }
+        if (!firstLoad && dailyGoalMl > 0 && before < dailyGoalMl && after >= dailyGoalMl) {
+            val n = stats?.currentStreak ?: 0
+            toast(
+                when {
+                    n in setOf(3, 7, 14, 30, 50, 100) -> "$n-day streak!"
+                    n > 1 -> "Goal reached! $n-day streak"
+                    else -> "Daily goal reached!"
+                }
+            )
+        }
+    }
+
+    private fun updateStreakChip(stats: StreakStats?) {
+        val chip = findViewById<TextView>(R.id.tvStreakChip)
+        if (stats == null || stats.currentStreak == 0) {
+            chip.isVisible = false
+            return
+        }
+        chip.text = if (stats.todayMet) "${stats.currentStreak}-day streak"
+        else "${stats.currentStreak}-day streak, hit your goal today to keep it"
+        chip.isVisible = true
     }
 
     private fun DrinkLog.toRecord() = DrinkRecord(

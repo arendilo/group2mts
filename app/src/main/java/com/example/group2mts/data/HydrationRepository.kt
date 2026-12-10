@@ -164,14 +164,17 @@ class HydrationRepository {
         }.decodeList()
 
     // Streak RPC
-    suspend fun getStreak(): Int =
+    suspend fun getStreakStats(): StreakStats =
         db.postgrest.rpc(
-            "get_user_streak",
+            "get_streak_stats",
             buildJsonObject {
                 put("p_user_id", uid)
                 put("p_today", java.time.LocalDate.now().toString())
             }
-        ).decodeAs<Int>()
+        ).decodeList<StreakStats>().firstOrNull() ?: StreakStats()
+
+    // Keeps ProfileActivity working unchanged
+    suspend fun getStreak(): Int = getStreakStats().currentStreak
 }
 
 private val STARTER_BEVERAGES = listOf(
