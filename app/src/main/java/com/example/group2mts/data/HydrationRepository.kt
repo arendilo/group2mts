@@ -107,6 +107,42 @@ class HydrationRepository {
             filter { eq("user_id", uid); eq("target_date", date) }
         }.decodeSingleOrNull()
 
+    suspend fun ensureTodayTarget(
+        profile: Profile? = null,
+        forceRecalc: Boolean = false
+    ): DailyTarget {
+        val today = java.time.LocalDate.now().toString()
+        val existing = getTarget(today)
+        val weatherMissing = existing?.weatherTempC == null
+
+        if (existing != null && !forceRecalc && !weatherMissing) return existing
+
+        var temp = existing?.weatherTempC
+        var humidity = existing?.weatherHumidityPct
+        var condition = existing?.weatherCondition
+
+        if (weatherMissing) {
+            WeatherService.fetchTodayForecast()?.let {
+                temp = it.tempC
+                humidity = it.humidityPct
+                condition = it.condition
+            }
+        }
+
+        if (existing != null && !forceRecalc && temp == null) return existing
+
+        val target = GoalCalculator.build(
+            p = profile ?: getProfile(),
+            date = today,
+            environmentType = existing?.environmentType ?: "outdoor",
+            tempC = temp,
+            humidityPct = humidity,
+            condition = condition
+        )
+        upsertTodayTarget(target)
+        return target
+    }
+
     suspend fun getLogsBetween(startDate: String, endDate: String): List<DrinkLog> =
         db.from("drink_logs").select {
             filter {

@@ -18,11 +18,9 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.example.group2mts.data.DailyTarget
 import com.example.group2mts.data.DrinkLog
-import com.example.group2mts.data.GoalCalculator
 import com.example.group2mts.data.HydrationRepository
 import com.example.group2mts.data.Profile
 import com.example.group2mts.data.SupabaseProvider
-import com.example.group2mts.data.WeatherService
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import io.github.jan.supabase.auth.auth
@@ -195,29 +193,7 @@ class MainActivity : AppCompatActivity() {
                 findViewById<TextView>(R.id.tvGreeting).text = "Hey, $displayName!"
 
                 // 2. Fetch live external Weather API (Open-Meteo) & sync daily_hydration_targets
-                val today = LocalDate.now().toString()
-                val existingTarget = repo.getTarget(today)
-                val envType = existingTarget?.environmentType ?: "outdoor"
-
-                val weatherResult = runCatching { WeatherService.fetchCurrentWeather() }
-                val target: DailyTarget = if (weatherResult.isSuccess) {
-                    val w = weatherResult.getOrThrow()
-                    val calculated = GoalCalculator.build(
-                        p = profile,
-                        date = today,
-                        environmentType = envType,
-                        tempC = w.tempC,
-                        humidityPct = w.humidityPct,
-                        condition = w.condition
-                    )
-                    repo.upsertTodayTarget(calculated)
-                    calculated
-                } else {
-                    existingTarget ?: GoalCalculator.build(profile, today, envType).also {
-                        repo.upsertTodayTarget(it)
-                    }
-                }
-
+                val target = repo.ensureTodayTarget(profile)
                 dailyGoalMl = target.totalGoalMl
                 renderWeatherCard(profile, target)
 
@@ -234,8 +210,8 @@ class MainActivity : AppCompatActivity() {
         val tvAdvice = findViewById<TextView>(R.id.tvWeatherAdvice)
 
         val tempText = target.weatherTempC?.let { "${it.roundToInt()}°C" } ?: "--°C"
-        val condText = target.weatherCondition ?: "Outdoor"
-        tvTitle.text = "$tempText $condText"
+        val condText = target.weatherCondition ?: "Weather unavailable"
+        tvTitle.text = "High $tempText"
 
         tvAdvice.text = when {
             !profile.autoRecalculate ->

@@ -2,11 +2,14 @@ package com.example.group2mts.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 data class LiveWeather(
     val tempC: Double,
@@ -16,43 +19,65 @@ data class LiveWeather(
 
 object WeatherService {
     private val json = Json { ignoreUnknownKeys = true }
-    private val client = HttpClient(OkHttp)
+    private val client = HttpClient(OkHttp) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = 5_000
+            connectTimeoutMillis = 5_000
+        }
+    }
+
+    // Humidity is sampled at this local hour (early afternoon = typical heat peak)
+    private const val HUMIDITY_HOUR = 14
 
     @Serializable
-    private data class OpenMeteoResponse(
-        val current: CurrentBlock? = null
+    private data class Response(
+        val daily: Daily? = null,
+        val hourly: Hourly? = null
     )
 
     @Serializable
-    private data class CurrentBlock(
-        @SerialName("temperature_2m") val temperature2m: Double,
-        @SerialName("relative_humidity_2m") val relativeHumidity2m: Int,
-        @SerialName("weather_code") val weatherCode: Int
+    private data class Daily(
+        @SerialName("temperature_2m_max") val tempMax: List<Double?> = emptyList(),
+        @SerialName("weather_code") val weatherCode: List<Int?> = emptyList()
     )
 
-    /**
-     * Fetches live current weather from Open-Meteo (no API key or location permission needed).
-     * Defaults to South Tangerang / Jakarta coordinates (-6.2886, 106.7179).
-     */
-    suspend fun fetchCurrentWeather(
+    @Serializable
+    private data class Hourly(
+        @SerialName("relative_humidity_2m") val humidity: List<Double?> = emptyList()
+    )
+
+
+    suspend fun fetchTodayForecast(
         latitude: Double = -6.2886,
         longitude: Double = 106.7179
-    ): LiveWeather {
-        val url =
-            "https://api.open-meteo.com/v1/forecast" +
-                    "?latitude=$latitude&longitude=$longitude" +
-                    "&current=temperature_2m,relative_humidity_2m,weather_code" +
-                    "&timezone=auto"
+    ): LiveWeather? {
+        return try {
+            val url =
+                "https://api.open-meteo.com/v1/forecast" +
+                        "?latitude=$latitude&longitude=$longitude" +
+                        "&daily=temperature_2m_max,weather_code" +
+                        "&hourly=relative_humidity_2m" +
+                        "&timezone=auto&forecast_days=1"
 
-        val raw = client.get(url).bodyAsText()
-        val parsed = json.decodeFromString<OpenMeteoResponse>(raw)
-        val current = parsed.current ?: error("Missing current weather block")
+            val parsed = json.decodeFromString<Response>(client.get(url).bodyAsText())
 
-        return LiveWeather(
-            tempC = current.temperature2m,
-            humidityPct = current.relativeHumidity2m,
-            condition = mapWmoCode(current.weatherCode)
-        )
+            val temp = parsed.daily?.tempMax?.firstOrNull() ?: return null
+            val code = parsed.daily.weatherCode.firstOrNull() ?: 0
+            val hourly = parsed.hourly?.humidity.orEmpty()
+            val humidity = hourly.getOrNull(HUMIDITY_HOUR)
+                ?: hourly.lastOrNull { it != null }
+                ?: return null
+
+            LiveWeather(
+                tempC = Math.round(temp * 10) / 10.0,
+                humidityPct = humidity.roundToInt(),
+                condition = mapWmoCode(code)
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun mapWmoCode(code: Int): String = when (code) {
