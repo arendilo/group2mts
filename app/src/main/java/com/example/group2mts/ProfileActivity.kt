@@ -41,8 +41,6 @@ class ProfileActivity : AppCompatActivity() {
 
     private var profile: Profile? = null
     private var unit = "ml"
-
-    // Guards the switch listener while we set its state from code.
     private var settingSwitchFromCode = false
 
     private lateinit var tvName: TextView
@@ -57,7 +55,6 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var unitMl: TextView
     private lateinit var unitOz: TextView
 
-    // Asks for notification permission when reminders get switched on.
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             enableReminders(granted)
@@ -68,7 +65,6 @@ class ProfileActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_profile)
 
-        // Keep content below the status bar and push the nav bar above the gesture bar.
         BottomNav.setActive(this, R.id.navProfile)
         val navBar = findViewById<View>(R.id.navBar)
         val navBasePadding = navBar.paddingBottom
@@ -107,17 +103,16 @@ class ProfileActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Reload so changes made on the goal settings page show up when coming back.
         loadProfile()
     }
-
-    // Load and render
 
     private fun loadProfile() {
         lifecycleScope.launch {
             try {
                 val p = repo.getProfile()
                 profile = p
+                ReminderScheduler.syncFromProfile(this@ProfileActivity, p)
+                renderReminderRange()
                 unit = if (p.unitPreference == "oz") "oz" else "ml"
 
                 tvName.text = p.fullName.ifBlank { "Gluggo User" }
@@ -163,8 +158,6 @@ class ProfileActivity : AppCompatActivity() {
             String.format(Locale.US, "%,d ml", ml)
         }
 
-    // Body & goal settings: every chevron row opens the goal settings page
-
     private fun setupGoalRows() {
         val open = View.OnClickListener {
             startActivity(
@@ -199,8 +192,6 @@ class ProfileActivity : AppCompatActivity() {
         settingSwitchFromCode = false
     }
 
-    // Measurement unit
-
     private fun setupUnitToggle() {
         unitMl.setOnClickListener { changeUnit("ml") }
         unitOz.setOnClickListener { changeUnit("oz") }
@@ -234,8 +225,6 @@ class ProfileActivity : AppCompatActivity() {
         unitMl.setTypeface(unitMl.typeface, if (ml) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         unitOz.setTypeface(unitOz.typeface, if (!ml) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
     }
-
-    // Reminder schedule
 
     private fun setupReminder() {
         findViewById<View>(R.id.cardReminder).setOnClickListener { showReminderSheet() }
@@ -277,6 +266,14 @@ class ProfileActivity : AppCompatActivity() {
             ReminderScheduler.setWindow(this, start, end)
             renderReminderRange()
             dialog.dismiss()
+            lifecycleScope.launch {
+                runCatching {
+                    repo.updateProfile {
+                        set("reminder_start_time", ReminderScheduler.minutesToSqlTime(start))
+                        set("reminder_end_time", ReminderScheduler.minutesToSqlTime(end))
+                    }
+                }
+            }
             if (!ReminderScheduler.isEnabled(this)) askToEnableReminders()
         }
         dialog.setContentView(v)
@@ -294,7 +291,6 @@ class ProfileActivity : AppCompatActivity() {
         picker.show(supportFragmentManager, "reminder_time")
     }
 
-    // Picking a schedule means the user wants reminders, so turn them on if they were off.
     private fun askToEnableReminders() {
         val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(
@@ -325,8 +321,6 @@ class ProfileActivity : AppCompatActivity() {
         return String.format(Locale.US, "%02d:%02d %s", h12, m, suffix)
     }
 
-    // Log out
-
     private fun setupLogout() {
         findViewById<View>(R.id.btnLogout).setOnClickListener { showLogoutDialog() }
     }
@@ -349,6 +343,7 @@ class ProfileActivity : AppCompatActivity() {
         btnYes.setOnClickListener {
             btnYes.isEnabled = false
             btnNo.isEnabled = false
+            ReminderScheduler.onLogout(this@ProfileActivity)
             lifecycleScope.launch {
                 runCatching { SupabaseProvider.client.auth.signOut() }
                 dialog.dismiss()
@@ -358,8 +353,6 @@ class ProfileActivity : AppCompatActivity() {
         }
         dialog.show()
     }
-
-    // Bottom navigation
 
     private fun setupBottomNav() {
         findViewById<View>(R.id.navHome).setOnClickListener {

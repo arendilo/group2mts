@@ -1,5 +1,6 @@
 package com.example.group2mts
-
+import com.example.group2mts.data.SupabaseProvider
+import io.github.jan.supabase.auth.auth
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -58,11 +59,12 @@ class RemindersActivity : AppCompatActivity() {
     private fun saveAndGo(enabled: Boolean) {
         findViewById<View>(R.id.btnSetReminder).isEnabled = false
         findViewById<View>(R.id.btnMaybeLater).isEnabled = false
+        val userId = SupabaseProvider.client.auth.currentUserOrNull()?.id
+        ReminderScheduler.setActiveUser(this, userId)
         ReminderScheduler.setEnabled(this, enabled)
         lifecycleScope.launch {
-            try {
+            runCatching {
                 repo.updateProfile { set("reminder_enabled", enabled) }
-            } catch (e: Exception) {
             }
             startActivity(Intent(this@RemindersActivity, MainActivity::class.java))
             finish()

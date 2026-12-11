@@ -227,6 +227,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val profile = repo.getProfile()
+                ReminderScheduler.syncFromProfile(this@MainActivity, profile)
                 val displayName = profile.fullName.trim().split(" ")[0].ifEmpty { "Hydration Buddy" }
                 findViewById<TextView>(R.id.tvGreeting).text = "Hey, $displayName!"
 

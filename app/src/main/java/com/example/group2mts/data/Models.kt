@@ -17,7 +17,10 @@ data class Profile(
     @SerialName("auto_recalculate") val autoRecalculate: Boolean = true,
     @SerialName("custom_goal_ml") val customGoalMl: Int = 2000,
     @SerialName("unit_preference") val unitPreference: String = "ml",
-    @SerialName("reminder_enabled") val reminderEnabled: Boolean = true
+    //tambahan buat reminder
+    @SerialName("reminder_enabled") val reminderEnabled: Boolean = false,
+    @SerialName("reminder_start_time") val reminderStartTime: String? = "08:00:00",
+    @SerialName("reminder_end_time") val reminderEndTime: String? = "22:00:00"
 )
 
 @Serializable

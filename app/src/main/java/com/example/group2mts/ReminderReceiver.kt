@@ -17,11 +17,14 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (!ReminderScheduler.isEnabled(context)) return
 
+        // Jadwalkan slot jam genap brikutny
+        ReminderScheduler.schedule(context)
+
         val now = Calendar.getInstance()
         val nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
-        if (nowMin < ReminderScheduler.getStartMinutes(context) ||
-            nowMin >= ReminderScheduler.getEndMinutes(context)
-        ) return
+        val startMin = ReminderScheduler.getStartMinutes(context)
+        val endMin = ReminderScheduler.getEndMinutes(context)
+        if (nowMin < startMin || nowMin > endMin + 5) return
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
