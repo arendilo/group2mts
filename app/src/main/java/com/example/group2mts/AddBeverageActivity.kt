@@ -37,8 +37,8 @@ class AddBeverageActivity : AppCompatActivity() {
         const val EXTRA_DRAFT = "beverage_draft"
         private const val STATE_DRAFT = "draft_state"
         val COLORS = listOf(
-            "#1FB6D5", "#7FB685", "#A68A7B", "#F3B562",
-            "#9AD1EA", "#E598A8", "#B59BE0", "#E57373"
+            "#EE9CAF", "#E47C75", "#A88467", "#F6B669",
+            "#F0EDE6", "#88CA95", "#5EC6EC", "#BBA3E8"
         )
     }
 
@@ -350,8 +350,8 @@ class AddBeverageActivity : AppCompatActivity() {
                 radius = dp(14).toFloat()
                 cardElevation = 0f
                 setCardBackgroundColor(Color.parseColor(hex))
-                strokeColor = color(R.color.on_background)
-                strokeWidth = if (selected) dp(2) else 0
+                strokeColor = color(if (selected) R.color.on_background else R.color.tab_border)
+                strokeWidth = if (selected) dp(2) else dp(1)
                 isClickable = false
             }
             // The touch area is 44dp tall and as wide as its share of the row, larger than the 28dp dot you see

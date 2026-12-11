@@ -39,14 +39,14 @@ object BeverageIcons {
         runCatching { Color.parseColor(hex) }.getOrDefault(fallback)
 
     fun colorName(hex: String): String = when (hex.uppercase()) {
-        "#1FB6D5" -> "Water blue"
-        "#7FB685", "#7DBB87" -> "Tea green"
-        "#A68A7B" -> "Coffee brown"
-        "#F3B562" -> "Juice orange"
-        "#9AD1EA" -> "Milk blue"
-        "#E598A8" -> "Soda pink"
-        "#B59BE0" -> "Berry purple"
-        "#E57373" -> "Fruit red"
+        "#5EC6EC", "#1FB6D5" -> "Water blue"
+        "#88CA95", "#7FB685", "#7DBB87" -> "Tea green"
+        "#A88467", "#A68A7B" -> "Coffee brown"
+        "#F6B669", "#F3B562" -> "Juice orange"
+        "#F0EDE6", "#EDE2B5", "#9AD1EA" -> "Milk white"
+        "#EE9CAF", "#E598A8" -> "Soda pink"
+        "#E47C75", "#E57373" -> "Berry red"
+        "#BBA3E8", "#B59BE0" -> "Lavender"
         else -> "Custom"
     }
 }

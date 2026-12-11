@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.group2mts.data.GoalCalculator
 import com.example.group2mts.data.HydrationRepository
 import com.example.group2mts.data.Profile
+import com.example.group2mts.data.StreakStats
 import com.example.group2mts.data.SupabaseProvider
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -122,12 +123,15 @@ class ProfileActivity : AppCompatActivity() {
                 renderUnitToggle()
                 renderBody(p)
 
-                val streak = runCatching { repo.getStreak() }.getOrDefault(0)
-                tvStreak.text = when (streak) {
+                val stats = runCatching { repo.getStreakStats() }.getOrDefault(StreakStats())
+                val streak = stats.currentStreak
+                val current = when (streak) {
                     0 -> "Start your sip streak"
                     1 -> "1 day of good sips"
                     else -> "$streak days of good sips"
                 }
+                // Only mention the record when it beats the current run
+                tvStreak.text = if (stats.longestStreak > streak) "$current · Best ${stats.longestStreak}" else current
             } catch (e: Exception) {
                 Toast.makeText(this@ProfileActivity, e.message ?: "Failed to load profile", Toast.LENGTH_SHORT).show()
             }
@@ -346,8 +350,6 @@ class ProfileActivity : AppCompatActivity() {
             ReminderScheduler.onLogout(this@ProfileActivity)
             lifecycleScope.launch {
                 runCatching { SupabaseProvider.client.auth.signOut() }
-                // Reminders belong to a signed-in user, so switch them off and stop the alarm
-                ReminderScheduler.setEnabled(this@ProfileActivity, false)
                 dialog.dismiss()
                 startActivity(Intent(this@ProfileActivity, WelcomeActivity::class.java))
                 finishAffinity()

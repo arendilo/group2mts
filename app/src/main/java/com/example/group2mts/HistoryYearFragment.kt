@@ -70,9 +70,9 @@ class HistoryYearFragment : Fragment(R.layout.fragment_history_year) {
         val endOfYear = if (year == today.year) today else LocalDate.of(year, 12, 31)
 
         val periodRange = if (year == today.year) {
-            "Jan 1–${today.format(shortMonthFormatter)} ${today.dayOfMonth} · hydration credited"
+            "Jan 1–${today.format(shortMonthFormatter)} ${today.dayOfMonth} · total intake"
         } else {
-            "Jan 1–Dec 31 · hydration credited"
+            "Jan 1–Dec 31 · total intake"
         }
         root.findViewById<TextView>(R.id.tvYearPeriodRange).text = periodRange
 
@@ -96,14 +96,14 @@ class HistoryYearFragment : Fragment(R.layout.fragment_history_year) {
         endOfYear: LocalDate,
         hasElapsed: Boolean
     ) {
-        val totalCreditedMl = logs.sumOf { it.consumedMl }
-        val totalLitres = totalCreditedMl / 1000.0
+        val totalMl = logs.sumOf { it.consumedMl }
+        val totalLitres = totalMl / 1000.0
         val elapsedDays = if (hasElapsed) {
             (ChronoUnit.DAYS.between(startOfYear, endOfYear).toInt() + 1).coerceAtLeast(1)
         } else {
             1
         }
-        val dailyAvgMl = if (hasElapsed) totalCreditedMl / elapsedDays else 0
+        val dailyAvgMl = if (hasElapsed) totalMl / elapsedDays else 0
 
         val monthlyTotalsMl = IntArray(12)
         logs.forEach { log ->

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -114,7 +115,8 @@ class HistoryActivity : AppCompatActivity() {
         title: String,
         subtitle: String?,
         rightText: String,
-        topMarginDp: Int
+        topMarginDp: Int,
+        onClick: (() -> Unit)? = null
     ): MaterialCardView {
         val nunitoBold = ResourcesCompat.getFont(this, R.font.nunito_bold)
         val nunitoExtraBold = ResourcesCompat.getFont(this, R.font.nunito_extrabold)
@@ -128,9 +130,12 @@ class HistoryActivity : AppCompatActivity() {
                 if (topMarginDp > 0) topMargin = dpToPx(topMarginDp.toFloat())
             }
             radius = dpToPx(16f).toFloat()
-            cardElevation = dpToPx(4f).toFloat()
+            cardElevation = dpToPx(3f).toFloat()
+            outlineAmbientShadowColor = getColor(R.color.card_shadow)
+            outlineSpotShadowColor = getColor(R.color.card_shadow)
             strokeWidth = 0
             setCardBackgroundColor(getColor(R.color.white))
+            if (onClick != null) setOnClickListener { onClick() }
         }
 
         val row = LinearLayout(this).apply {
@@ -185,6 +190,17 @@ class HistoryActivity : AppCompatActivity() {
             typeface = nunitoExtraBold ?: Typeface.DEFAULT_BOLD
         }
         row.addView(tvRight)
+
+        // A chevron tells people this card opens something
+        if (onClick != null) {
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                setColorFilter(getColor(R.color.muted))
+                layoutParams = LinearLayout.LayoutParams(dpToPx(20f), dpToPx(20f)).apply {
+                    marginStart = dpToPx(6f)
+                }
+            })
+        }
 
         card.addView(row)
         return card

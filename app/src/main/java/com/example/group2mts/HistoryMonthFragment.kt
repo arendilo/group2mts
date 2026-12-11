@@ -73,7 +73,7 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
 
         val shortMonth = host.selectedMonth.format(shortMonthFormatter)
         root.findViewById<TextView>(R.id.tvMonthPeriodRange).text =
-            "$shortMonth 1–${endOfMonth.dayOfMonth} · hydration credited"
+            "$shortMonth 1–${endOfMonth.dayOfMonth} · total intake"
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -97,9 +97,9 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
         endOfMonth: LocalDate
     ) {
         val totalDaysCount = (endOfMonth.dayOfMonth - startOfMonth.dayOfMonth + 1).coerceAtLeast(1)
-        val totalCreditedMl = logs.sumOf { it.consumedMl }
-        val totalLitres = totalCreditedMl / 1000.0
-        val dailyAvgMl = totalCreditedMl / totalDaysCount
+        val totalMl = logs.sumOf { it.consumedMl }
+        val totalLitres = totalMl / 1000.0
+        val dailyAvgMl = totalMl / totalDaysCount
 
         val logsByDate = logs.groupBy { it.loggedDate }
         val targetsByDate = targets.associateBy { it.targetDate }
@@ -108,10 +108,10 @@ class HistoryMonthFragment : Fragment(R.layout.fragment_history_month) {
         val dailyValuesMl = mutableListOf<Int>()
         for (dayNum in 1..endOfMonth.dayOfMonth) {
             val dStr = host.selectedMonth.atDay(dayNum).toString()
-            val dayCredited = logsByDate[dStr]?.sumOf { it.consumedMl } ?: 0
+            val dayTotal = logsByDate[dStr]?.sumOf { it.consumedMl } ?: 0
             val dayGoal = targetsByDate[dStr]?.totalGoalMl ?: host.fallbackGoalMl
-            if (dayCredited >= dayGoal && dayGoal > 0) goalDaysMet++
-            dailyValuesMl.add(dayCredited)
+            if (dayTotal >= dayGoal && dayGoal > 0) goalDaysMet++
+            dailyValuesMl.add(dayTotal)
         }
 
         root.findViewById<TextView>(R.id.tvMonthTotalLitres).text =

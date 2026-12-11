@@ -105,6 +105,13 @@
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- Page-level card with a soft shadow. Nested cards and dialogs stay flat. -->
+    <style name="Widget.MTS.Card.Raised">
+        <item name="cardElevation">3dp</item>
+        <item name="android:outlineAmbientShadowColor">@color/card_shadow</item>
+        <item name="android:outlineSpotShadowColor">@color/card_shadow</item>
+    </style>
+
     <!-- Small muted text: dates, timestamps, labels under icons -->
     <style name="Widget.MTS.Text.Caption" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/nunito</item>

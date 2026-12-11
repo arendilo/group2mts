@@ -106,7 +106,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:text="6 days"
+                tools:text="6 days"
                 android:textSize="32sp" />
         </LinearLayout>
 
@@ -118,7 +118,7 @@
             android:outlineSpotShadowColor="@color/card_shadow"
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
+            app:cardElevation="3dp"
             app:cardForegroundColor="@android:color/transparent"
             app:strokeWidth="0dp"
             tools:targetApi="p">
@@ -147,7 +147,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/nunito_extrabold"
                             app:fontFamily="@font/nunito_extrabold"
-                            android:text="TODAY · NOV 6, 2026"
+                            tools:text="TODAY · NOV 6, 2026"
                             android:textColor="@color/muted"
                             android:textSize="11sp" />
 
@@ -157,7 +157,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="1,200 ml"
+                            tools:text="1,200 ml"
                             android:textSize="32sp" />
 
                         <TextView
@@ -166,7 +166,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/nunito_regular"
                             app:fontFamily="@font/nunito_regular"
-                            android:text="of 2,000 ml daily goal"
+                            tools:text="of 2,000 ml daily goal"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -187,22 +187,12 @@
                             app:fontFamily="@font/nunito_extrabold"
                             android:paddingHorizontal="18dp"
                             android:paddingVertical="8dp"
-                            android:text="60%"
+                            tools:text="60%"
                             android:textColor="@color/on_background"
                             android:textSize="16sp" />
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvConsumedCredited"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="@font/nunito_bold"
-                    app:fontFamily="@font/nunito_bold"
-                    android:text="1,250 ml consumed · 1,200 ml credited"
-                    android:textColor="@color/on_background"
-                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -215,7 +205,7 @@
             android:outlineSpotShadowColor="@color/card_shadow"
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
+            app:cardElevation="3dp"
             app:cardForegroundColor="@android:color/transparent"
             app:strokeWidth="0dp"
             tools:targetApi="p">
@@ -322,7 +312,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Today’s rhythm"
+                        tools:text="Today’s rhythm"
                         android:textSize="18sp" />
 
                     <TextView
@@ -433,9 +423,9 @@
                                 <com.google.android.material.card.MaterialCardView
                                     android:id="@+id/bar08"
                                     android:layout_width="24dp"
-                                    android:layout_height="84dp"
-                                    app:cardBackgroundColor="@color/wave_blue"
-                                    app:cardCornerRadius="12dp"
+                                    android:layout_height="4dp"
+                                    app:cardBackgroundColor="@color/primary_container"
+                                    app:cardCornerRadius="2dp"
                                     app:cardElevation="0dp"
                                     app:strokeWidth="0dp" />
 
@@ -460,9 +450,9 @@
                                 <com.google.android.material.card.MaterialCardView
                                     android:id="@+id/bar10"
                                     android:layout_width="24dp"
-                                    android:layout_height="38dp"
-                                    app:cardBackgroundColor="@color/wave_blue"
-                                    app:cardCornerRadius="12dp"
+                                    android:layout_height="4dp"
+                                    app:cardBackgroundColor="@color/primary_container"
+                                    app:cardCornerRadius="2dp"
                                     app:cardElevation="0dp"
                                     app:strokeWidth="0dp" />
 
@@ -487,9 +477,9 @@
                                 <com.google.android.material.card.MaterialCardView
                                     android:id="@+id/bar12"
                                     android:layout_width="24dp"
-                                    android:layout_height="24dp"
+                                    android:layout_height="4dp"
                                     app:cardBackgroundColor="@color/coffee_brown"
-                                    app:cardCornerRadius="12dp"
+                                    app:cardCornerRadius="2dp"
                                     app:cardElevation="0dp"
                                     app:strokeWidth="0dp" />
 
@@ -611,7 +601,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/nunito_regular"
                 app:fontFamily="@font/nunito_regular"
-                android:text="Credited"
+                android:text="Total"
                 android:textColor="@color/muted"
                 android:textSize="12sp" />
         </LinearLayout>

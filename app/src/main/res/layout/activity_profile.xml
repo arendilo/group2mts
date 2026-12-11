@@ -48,12 +48,12 @@
 
             <!-- Profile card -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.MTS.Card"
+                style="@style/Widget.MTS.Card.Raised"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="2dp">
+                app:cardElevation="3dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -107,7 +107,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Alex Morgan"
+                            tools:text="Alex Morgan"
                             android:textSize="22sp" />
 
                         <TextView
@@ -118,7 +118,7 @@
                             android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="alex.morgan@email.com"
+                            tools:text="alex.morgan@email.com"
                             android:textSize="13sp" />
 
                         <TextView
@@ -132,7 +132,7 @@
                             android:paddingTop="4dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="4dp"
-                            android:text="7 days of good sips"
+                            tools:text="7 days of good sips"
                             android:textColor="@color/on_background"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -141,12 +141,12 @@
 
             <!-- Body & Goal Settings -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.MTS.Card"
+                style="@style/Widget.MTS.Card.Raised"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="2dp">
+                app:cardElevation="3dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -188,7 +188,7 @@
                             style="@style/Widget.MTS.Text.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Female"
+                            tools:text="Female"
                             android:textStyle="bold" />
 
                         <ImageView
@@ -227,7 +227,7 @@
                             style="@style/Widget.MTS.Text.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="58 kg"
+                            tools:text="58 kg"
                             android:textStyle="bold" />
 
                         <ImageView
@@ -266,7 +266,7 @@
                             style="@style/Widget.MTS.Text.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Medium"
+                            tools:text="Medium"
                             android:textStyle="bold" />
 
                         <ImageView
@@ -305,7 +305,7 @@
                             style="@style/Widget.MTS.Text.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="2,000 ml"
+                            tools:text="2,000 ml"
                             android:textStyle="bold" />
 
                         <ImageView
@@ -359,12 +359,12 @@
                 android:textSize="18sp" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.MTS.Card"
+                style="@style/Widget.MTS.Card.Raised"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardElevation="3dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -419,14 +419,14 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardReminder"
-                style="@style/Widget.MTS.Card"
+                style="@style/Widget.MTS.Card.Raised"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:clickable="true"
                 android:focusable="true"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardElevation="3dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -465,7 +465,7 @@
                             style="@style/Widget.MTS.Text.Caption"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="08:00 AM – 10:00 PM" />
+                            tools:text="08:00 AM – 10:00 PM" />
                     </LinearLayout>
 
                     <ImageView

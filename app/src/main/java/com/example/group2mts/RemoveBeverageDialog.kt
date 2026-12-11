@@ -10,7 +10,12 @@ import android.widget.TextView
 
 /** The "Remove this drink?" confirmation, styled like the logout dialog. */
 object RemoveBeverageDialog {
-    fun show(activity: Activity, name: String, onConfirm: () -> Unit) {
+    fun show(
+        activity: Activity,
+        name: String,
+        message: String? = null,
+        onConfirm: () -> Unit
+    ) {
         val dialog = Dialog(activity)
         val v = activity.layoutInflater.inflate(R.layout.dialog_remove_beverage, null)
         dialog.setContentView(v)
@@ -22,6 +27,7 @@ object RemoveBeverageDialog {
             )
         }
         v.findViewById<TextView>(R.id.tvRemoveTitle).text = "Remove $name?"
+        if (message != null) v.findViewById<TextView>(R.id.tvRemoveMessage).text = message
         v.findViewById<View>(R.id.btnRemoveNo).setOnClickListener { dialog.dismiss() }
         v.findViewById<View>(R.id.btnRemoveYes).setOnClickListener {
             dialog.dismiss()

@@ -7,13 +7,11 @@ import kotlinx.serialization.Serializable
 data class Profile(
     val id: String,
     @SerialName("full_name") val fullName: String = "",
-    @SerialName("avatar_url") val avatarUrl: String? = null,
     val gender: String? = null,
     @SerialName("date_of_birth") val dateOfBirth: String? = null,
     @SerialName("weight_kg") val weightKg: Double = 60.0,
     @SerialName("height_cm") val heightCm: Double? = null,
     @SerialName("activity_level") val activityLevel: String = "moderate",
-    @SerialName("activity_source") val activitySource: String = "manual",
     @SerialName("auto_recalculate") val autoRecalculate: Boolean = true,
     @SerialName("custom_goal_ml") val customGoalMl: Int = 2000,
     @SerialName("unit_preference") val unitPreference: String = "ml",
@@ -31,7 +29,7 @@ data class Beverage(
     val subtitle: String = "",
     val category: String = "Other",
     @SerialName("icon_key") val iconKey: String = "water",
-    @SerialName("color_hex") val colorHex: String = "#1FB6D5",
+    @SerialName("color_hex") val colorHex: String = "#5EC6EC",
     @SerialName("is_default") val isDefault: Boolean = false
 )
 
@@ -41,7 +39,6 @@ data class DailyTarget(
     @SerialName("target_date") val targetDate: String,
     @SerialName("base_ml") val baseMl: Int,
     @SerialName("activity_level") val activityLevel: String,
-    @SerialName("step_count") val stepCount: Int = 0,
     @SerialName("activity_addon_ml") val activityAddonMl: Int,
     @SerialName("environment_type") val environmentType: String = "outdoor",
     @SerialName("weather_temp_c") val weatherTempC: Double? = null,
@@ -58,7 +55,7 @@ data class DrinkLog(
     @SerialName("beverage_id") val beverageId: String? = null,
     @SerialName("drink_name") val drinkName: String = "Water",
     val category: String = "Water",
-    @SerialName("color_hex") val colorHex: String = "#1FB6D5",
+    @SerialName("color_hex") val colorHex: String = "#5EC6EC",
     @SerialName("consumed_ml") val consumedMl: Int,
     @SerialName("hydration_factor_pct") val hydrationFactorPct: Int = 100,
     @SerialName("credited_ml") val creditedMl: Int,

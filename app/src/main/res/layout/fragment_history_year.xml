@@ -140,7 +140,7 @@
                 android:fontFamily="@font/nunito_extrabold"
                 app:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
-                android:text="2026"
+                tools:text="2026"
                 android:textColor="@color/on_background"
                 android:textSize="15sp" />
 
@@ -165,7 +165,7 @@
         android:outlineSpotShadowColor="@color/card_shadow"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="20dp"
-        app:cardElevation="4dp"
+        app:cardElevation="3dp"
         app:cardForegroundColor="@android:color/transparent"
         app:strokeWidth="0dp"
         tools:targetApi="p">
@@ -200,7 +200,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="@font/nunito_extrabold"
                     app:fontFamily="@font/nunito_extrabold"
-                    android:text="610.5 L"
+                    tools:text="610.5 L"
                     android:textColor="@color/on_background"
                     android:textSize="34sp" />
 
@@ -211,7 +211,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="@font/nunito_regular"
                     app:fontFamily="@font/nunito_regular"
-                    android:text="Jan 1–Nov 14 · hydration credited"
+                    tools:text="Jan 1–Nov 14 · total intake"
                     android:textColor="@color/muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -262,7 +262,7 @@
                 android:fontFamily="@font/nunito_extrabold"
                 app:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
-                android:text="Daily avg: 1,920 ml"
+                tools:text="Daily avg: 1,920 ml"
                 android:textColor="@color/on_background"
                 android:textSize="13sp" />
         </com.google.android.material.card.MaterialCardView>
@@ -284,7 +284,7 @@
                 android:fontFamily="@font/nunito_extrabold"
                 app:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
-                android:text="Best month: July"
+                tools:text="Best month: July"
                 android:textColor="@color/on_background"
                 android:textSize="13sp" />
         </com.google.android.material.card.MaterialCardView>
@@ -299,7 +299,7 @@
         android:outlineSpotShadowColor="@color/card_shadow"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="20dp"
-        app:cardElevation="4dp"
+        app:cardElevation="3dp"
         app:cardForegroundColor="@android:color/transparent"
         app:strokeWidth="0dp"
         tools:targetApi="p">
@@ -575,7 +575,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/nunito_bold"
             app:fontFamily="@font/nunito_bold"
-            android:text="@string/credited_label"
+            android:text="@string/total_label"
             android:textColor="@color/muted"
             android:textSize="12sp" />
     </LinearLayout>

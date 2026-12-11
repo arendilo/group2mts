@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import android.Manifest
@@ -88,22 +87,6 @@ class MainActivity : AppCompatActivity() {
             .format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH))
             .uppercase()
 
-        // Period button menu
-        val btnPeriod = findViewById<MaterialButton>(R.id.btnPeriod)
-        btnPeriod.setOnClickListener { view ->
-            PopupMenu(this, view).apply {
-                menu.add(0, 1, 0, "Today")
-                menu.add(0, 2, 1, "Week & Month History")
-                setOnMenuItemClickListener { item ->
-                    if (item.itemId == 2) {
-                        startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
-                    }
-                    true
-                }
-                show()
-            }
-        }
-
         // Chips: tapping one just remembers the amount and re-colors the row.
         chips = mapOf(
             findViewById<MaterialButton>(R.id.chip100) to 100,
@@ -123,7 +106,7 @@ class MainActivity : AppCompatActivity() {
 //            fab.isEnabled = false
 //            lifecycleScope.launch {
 //                try {
-//                    repo.logDrink("Water", "Water", "#1FB6D5", selectedMl, 100)
+//                    repo.logDrink("Water", "Water", "#5EC6EC", selectedMl, 100)
 //                    reloadLogs()
 //                } catch (e: Exception) {
 //                    toast(e.message ?: "Failed to save drink")
@@ -195,7 +178,7 @@ class MainActivity : AppCompatActivity() {
                 repo.logDrink(
                     name = "Water",
                     category = "Water",
-                    colorHex = "#1FB6D5",
+                    colorHex = "#5EC6EC",
                     consumedMl = ml
                 )
                 reloadLogs()
@@ -251,7 +234,6 @@ class MainActivity : AppCompatActivity() {
         val tvAdvice = findViewById<TextView>(R.id.tvWeatherAdvice)
 
         val tempText = target.weatherTempC?.let { "${it.roundToInt()}°C" } ?: "--°C"
-        val condText = target.weatherCondition ?: "Weather unavailable"
         tvTitle.text = "High $tempText"
 
         tvAdvice.text = when {
@@ -309,14 +291,6 @@ class MainActivity : AppCompatActivity() {
         } ?: LocalTime.now()
     )
 
-//    // Selected chip = blue (Primary look), others = white (Secondary.Dark look).
-//    private fun updateChips() {
-//        chips.forEach { (button, ml) ->
-//            val color = if (ml == selectedMl) R.color.primary else R.color.surface
-//            button.backgroundTintList = ColorStateList.valueOf(getColor(color))
-//        }
-//    }
-
     // Re-draws everything that depends on `records`. Call it after any change.
     private fun render() {
         val total = records.sumOf { it.consumedMl }
@@ -327,6 +301,17 @@ class MainActivity : AppCompatActivity() {
             String.format(Locale.US, "of %,d ml daily goal", dailyGoalMl)
         findViewById<TextView>(R.id.tvPercent).text = "$percent%"
         findViewById<TextView>(R.id.tvSips).text = "${records.size} sips today"
+
+        // The glass: one colour layer per drink, in the order they were drunk
+        findViewById<GlassProgressView>(R.id.glassProgress).setData(
+            records.sortedBy { it.time }.map {
+                GlassProgressView.Segment(
+                    BeverageIcons.parseColor(it.colorHex, getColor(R.color.primary)),
+                    it.consumedMl
+                )
+            },
+            dailyGoalMl
+        )
 
         val list = findViewById<LinearLayout>(R.id.listRecords)
         list.removeAllViews()

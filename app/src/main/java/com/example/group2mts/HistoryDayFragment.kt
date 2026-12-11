@@ -3,7 +3,10 @@ package com.example.group2mts
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.view.Gravity
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -11,10 +14,15 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.example.group2mts.data.DailyTarget
 import com.example.group2mts.data.DrinkLog
+import com.example.group2mts.data.Profile
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.example.group2mts.data.StreakStats
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.Instant
@@ -29,6 +37,13 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
+
+private data class DayLoad(
+    val profile: Profile,
+    val logs: List<DrinkLog>,
+    val targets: List<DailyTarget>,
+    val stats: StreakStats
+)
 
 class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
 
@@ -71,21 +86,30 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
         val root = view ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val profile = host.repo.getProfile()
-                host.fallbackGoalMl = profile.customGoalMl
-
                 val startOfWeek = host.selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
                 val endOfWeek = startOfWeek.plusDays(6)
 
-                val weekLogs = host.repo.getLogsBetween(startOfWeek.toString(), endOfWeek.toString())
-                val weekTargets = host.repo.getTargetsBetween(startOfWeek.toString(), endOfWeek.toString())
+                // The four requests don't depend on each other, so they run at the same time
+                val loaded = coroutineScope {
+                    val profileJob = async { host.repo.getProfile() }
+                    val logsJob = async { host.repo.getLogsBetween(startOfWeek.toString(), endOfWeek.toString()) }
+                    val targetsJob = async { host.repo.getTargetsBetween(startOfWeek.toString(), endOfWeek.toString()) }
+                    val statsJob = async { runCatching { host.repo.getStreakStats() }.getOrDefault(StreakStats()) }
+                    DayLoad(profileJob.await(), logsJob.await(), targetsJob.await(), statsJob.await())
+                }
+                val profile = loaded.profile
+                val weekLogs = loaded.logs
+                val weekTargets = loaded.targets
+                val stats = loaded.stats
+                host.fallbackGoalMl = profile.customGoalMl
+
                 val goalByDate = weekTargets.associate { it.targetDate to it.totalGoalMl }
 
                 val datesWithLogs = weekLogs.mapNotNull { it.loggedDate }.toSet()
                 val metDates = weekLogs.groupBy { it.loggedDate }
                     .filter { (date, logs) ->
                         val goal = goalByDate[date] ?: host.fallbackGoalMl
-                        date != null && goal > 0 && logs.sumOf { it.creditedMl } >= goal
+                        date != null && goal > 0 && logs.sumOf { it.consumedMl } >= goal
                     }.keys.filterNotNull().toSet()
 
                 renderCalendarStrip(root, datesWithLogs, metDates)
@@ -98,7 +122,6 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                 renderTodaysRhythm(root, dayLogs)
                 renderDayBreakdown(root, dayLogs)
 
-                val stats = runCatching { host.repo.getStreakStats() }.getOrDefault(StreakStats())
                 root.findViewById<TextView>(R.id.tvStreakDays).text =
                     if (stats.currentStreak == 1) "1 day" else "${stats.currentStreak} days"
             } catch (e: Exception) {
@@ -109,17 +132,14 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
     }
 
     private fun renderDayGoalCard(root: View, logs: List<DrinkLog>, goalMl: Int) {
-        val totalConsumed = logs.sumOf { it.consumedMl }
-        val totalCredited = logs.sumOf { it.consumedMl }
-        val percent = if (goalMl > 0) (totalCredited * 100 / goalMl).coerceAtMost(100) else 0
+        val total = logs.sumOf { it.consumedMl }
+        val percent = if (goalMl > 0) (total * 100 / goalMl).coerceAtMost(100) else 0
 
         root.findViewById<TextView>(R.id.tvHistoryTotalMl).text =
-            String.format(Locale.US, "%,d ml", totalCredited)
+            String.format(Locale.US, "%,d ml", total)
         root.findViewById<TextView>(R.id.tvHistoryGoal).text =
             String.format(Locale.US, "of %,d ml daily goal", goalMl)
         root.findViewById<TextView>(R.id.tvHistoryPercent).text = "$percent%"
-        root.findViewById<TextView>(R.id.tvConsumedCredited).text =
-            String.format(Locale.US, "%,d ml consumed · %,d ml credited", totalConsumed, totalCredited)
     }
 
     private fun renderTodaysRhythm(root: View, logs: List<DrinkLog>) {
@@ -166,6 +186,7 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
             val totalMl = bucketTotals[key] ?: 0
             val logsInBucket = bucketLogs[key].orEmpty()
 
+            bar.removeAllViews()
             val lp = bar.layoutParams
             if (totalMl <= 0) {
                 lp.height = host.dpToPx(4f)
@@ -176,11 +197,20 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                 lp.height = host.dpToPx(maxBarHeightDp * ratio)
                 bar.radius = host.dpToPx(12f).toFloat()
 
-                val dominantHex = logsInBucket.maxByOrNull { it.consumedMl }?.colorHex
-                val barColor = dominantHex?.let {
-                    runCatching { Color.parseColor(it) }.getOrNull()
-                } ?: defaultActiveColor
-                bar.setCardBackgroundColor(barColor)
+                // One slice per drink colour, stacked from the earliest drink at the bottom
+                val slices = logsInBucket.sortedBy { it.loggedAt }
+                    .groupBy { it.colorHex }
+                    .map { (hex, group) ->
+                        val color = hex?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: defaultActiveColor
+                        color to group.sumOf { it.consumedMl }
+                    }
+                bar.setCardBackgroundColor(slices.first().first)
+                val stack = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+                slices.asReversed().forEach { (color, ml) ->
+                    stack.addView(View(requireContext()).apply { setBackgroundColor(color) },
+                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, ml.toFloat()))
+                }
+                bar.addView(stack, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             }
             bar.layoutParams = lp
         }
@@ -209,17 +239,16 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
 
         grouped.forEachIndexed { index, group ->
             val first = group.first()
-            val totalConsumed = group.sumOf { it.consumedMl }
-            val totalCredited = group.sumOf { it.consumedMl }
+            val groupTotal = group.sumOf { it.consumedMl }
 
             val subtitle = if (group.size == 1) {
                 val timeText = first.loggedAt?.let {
                     OffsetDateTime.parse(it).atZoneSameInstant(ZoneId.systemDefault())
                         .toLocalTime().format(timeFormatter)
                 } ?: LocalTime.now().format(timeFormatter)
-                String.format(Locale.US, "%,d ml · %s", totalConsumed, timeText)
+                timeText
             } else {
-                String.format(Locale.US, "%,d ml · %d drinks", totalConsumed, group.size)
+                "${group.size} drinks"
             }
 
             listBreakdown.addView(
@@ -227,10 +256,79 @@ class HistoryDayFragment : Fragment(R.layout.fragment_history_day) {
                     colorHex = first.colorHex,
                     title = first.drinkName,
                     subtitle = subtitle,
-                    rightText = String.format(Locale.US, "%,d ml", totalCredited),
-                    topMarginDp = if (index == 0) 0 else 10
+                    rightText = String.format(Locale.US, "%,d ml", groupTotal),
+                    topMarginDp = if (index == 0) 0 else 10,
+                    onClick = { showLogsSheet(first.drinkName, group) }
                 )
             )
+        }
+    }
+
+    /** Lists every log of one drink for the selected day, each with a delete button. */
+    private fun showLogsSheet(name: String, logs: List<DrinkLog>) {
+        val ctx = requireContext()
+        val dialog = BottomSheetDialog(ctx)
+        val pad = host.dpToPx(20f)
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        col.addView(TextView(ctx).apply {
+            text = name
+            textSize = 18f
+            setTextColor(ctx.getColor(R.color.on_background))
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        logs.sortedBy { it.loggedAt }.forEach { log ->
+            val time = log.loggedAt?.let {
+                OffsetDateTime.parse(it).atZoneSameInstant(ZoneId.systemDefault())
+                    .toLocalTime().format(timeFormatter)
+            } ?: "--"
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, host.dpToPx(6f), 0, host.dpToPx(6f))
+            }
+            row.addView(TextView(ctx).apply {
+                text = time
+                textSize = 14f
+                setTextColor(ctx.getColor(R.color.muted))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(ctx).apply {
+                text = String.format(Locale.US, "%,d ml", log.consumedMl)
+                textSize = 15f
+                setTextColor(ctx.getColor(R.color.on_background))
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            })
+            row.addView(ImageView(ctx).apply {
+                setImageResource(R.drawable.ic_delete)
+                setColorFilter(ctx.getColor(R.color.logout_red))
+                setPadding(host.dpToPx(12f), host.dpToPx(8f), host.dpToPx(4f), host.dpToPx(8f))
+                contentDescription = "Delete"
+                setOnClickListener {
+                    RemoveBeverageDialog.show(
+                        requireActivity(),
+                        String.format(Locale.US, "%,d ml of %s", log.consumedMl, log.drinkName),
+                        "It will be taken out of your history and today's total."
+                    ) { deleteLog(log, dialog) }
+                }
+            })
+            col.addView(row)
+        }
+        dialog.setContentView(col)
+        dialog.show()
+    }
+
+    private fun deleteLog(log: DrinkLog, sheet: BottomSheetDialog) {
+        val id = log.id ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                host.repo.deleteLog(id)
+                sheet.dismiss()
+                loadDayData()
+            } catch (e: Exception) {
+                host.toast(e.message ?: "Could not delete this drink")
+            }
         }
     }
 

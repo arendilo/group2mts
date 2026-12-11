@@ -89,6 +89,13 @@ class HydrationRepository {
         )
     }
 
+    /** Deletes one log. Read back, because a blocked delete returns success with zero rows. */
+    suspend fun deleteLog(id: String) {
+        db.from("drink_logs").delete { filter { eq("id", id); eq("user_id", uid) } }
+        val left = db.from("drink_logs").select { filter { eq("id", id) } }.decodeList<DrinkLog>()
+        if (left.isNotEmpty()) error("Not deleted: the database ignored the delete (check the drink_logs DELETE policy)")
+    }
+
     suspend fun getLogsForDate(date: String): List<DrinkLog> =
         db.from("drink_logs").select {
             filter { eq("user_id", uid); eq("logged_date", date) }
@@ -179,22 +186,19 @@ class HydrationRepository {
                 put("p_today", java.time.LocalDate.now().toString())
             }
         ).decodeList<StreakStats>().firstOrNull() ?: StreakStats()
-
-    // Keeps ProfileActivity working unchanged
-    suspend fun getStreak(): Int = getStreakStats().currentStreak
 }
 
 private val STARTER_BEVERAGES = listOf(
     Beverage(userId = "", name = "Water", subtitle = "Your everyday essential", category = "Water",
-        iconKey = "glass", colorHex = "#1FB6D5", isDefault = true),
+        iconKey = "glass", colorHex = "#5EC6EC", isDefault = true),
     Beverage(userId = "", name = "Green tea", subtitle = "Light & soothing", category = "Tea",
-        iconKey = "mug", colorHex = "#7FB685", isDefault = true),
+        iconKey = "mug", colorHex = "#88CA95", isDefault = true),
     Beverage(userId = "", name = "Coffee", subtitle = "Morning boost", category = "Coffee",
-        iconKey = "mug", colorHex = "#A68A7B", isDefault = true),
+        iconKey = "mug", colorHex = "#A88467", isDefault = true),
     Beverage(userId = "", name = "Juice", subtitle = "Fruity refreshment", category = "Juice",
-        iconKey = "glass", colorHex = "#F3B562", isDefault = true),
+        iconKey = "glass", colorHex = "#F6B669", isDefault = true),
     Beverage(userId = "", name = "Milk", subtitle = "Creamy & nourishing", category = "Milk",
-        iconKey = "bottle", colorHex = "#9AD1EA", isDefault = true),
+        iconKey = "bottle", colorHex = "#F0EDE6", isDefault = true),
     Beverage(userId = "", name = "Soda", subtitle = "Fizzy treat", category = "Soda",
-        iconKey = "cup", colorHex = "#E598A8", isDefault = true)
+        iconKey = "cup", colorHex = "#EE9CAF", isDefault = true)
 )

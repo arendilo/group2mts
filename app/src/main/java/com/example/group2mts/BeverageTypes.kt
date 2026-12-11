@@ -4,20 +4,19 @@ package com.example.group2mts
 object BeverageTypes {
     val builtIn = listOf("Water", "Tea", "Coffee", "Juice", "Milk", "Soda", "Other")
 
-    const val MAX_LENGTH = 16
     const val MAX_CUSTOM_DRINKS = 30
 
     data class Style(val iconKey: String, val colorHex: String)
 
     /** The icon and colour a new drink starts with, picked from its type. */
     fun style(type: String): Style = when (type) {
-        "Water" -> Style("glass", "#1FB6D5")
-        "Tea" -> Style("mug", "#7FB685")
-        "Coffee" -> Style("mug", "#A68A7B")
-        "Juice" -> Style("glass", "#F3B562")
-        "Milk" -> Style("bottle", "#9AD1EA")
-        "Soda" -> Style("cup", "#E598A8")
-        else -> Style("bottle", "#B59BE0")
+        "Water" -> Style("glass", "#5EC6EC")
+        "Tea" -> Style("mug", "#88CA95")
+        "Coffee" -> Style("mug", "#A88467")
+        "Juice" -> Style("glass", "#F6B669")
+        "Milk" -> Style("bottle", "#F0EDE6")
+        "Soda" -> Style("cup", "#EE9CAF")
+        else -> Style("bottle", "#BBA3E8")
     }
 
     /** Tidies a type name. Built-in names keep their spelling; "Custom" and blank mean "Other". */

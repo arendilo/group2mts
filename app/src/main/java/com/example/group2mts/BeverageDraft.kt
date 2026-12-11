@@ -8,7 +8,7 @@ data class BeverageDraft(
     val id: String? = null,
     var name: String = "",
     var iconKey: String = "bottle",
-    var colorHex: String = "#B59BE0",
+    var colorHex: String = "#BBA3E8",
     val isDefault: Boolean = false,
     var category: String = "Other"
 ) : Serializable {
