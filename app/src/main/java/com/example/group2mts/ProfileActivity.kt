@@ -346,6 +346,8 @@ class ProfileActivity : AppCompatActivity() {
             ReminderScheduler.onLogout(this@ProfileActivity)
             lifecycleScope.launch {
                 runCatching { SupabaseProvider.client.auth.signOut() }
+                // Reminders belong to a signed-in user, so switch them off and stop the alarm
+                ReminderScheduler.setEnabled(this@ProfileActivity, false)
                 dialog.dismiss()
                 startActivity(Intent(this@ProfileActivity, WelcomeActivity::class.java))
                 finishAffinity()

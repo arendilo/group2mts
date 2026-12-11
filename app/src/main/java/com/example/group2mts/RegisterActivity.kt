@@ -47,7 +47,6 @@ class RegisterActivity : AppCompatActivity() {
             val passwordInput = findViewById<TextInputEditText>(R.id.etPassword).text.toString()
             val confirmInput = findViewById<TextInputEditText>(R.id.etConfirmPassword).text.toString()
 
-            // TODO: validate input and register once the auth backend is decided
             when {
                 name.isEmpty() -> toast("Please enter your name")
                 !Patterns.EMAIL_ADDRESS.matcher(emailInput).matches() -> toast("Enter a valid email")
@@ -58,7 +57,6 @@ class RegisterActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnGoogle).setOnClickListener {
-            // TODO: Google sign-in once the auth backend is decided
             lifecycleScope.launch {
                 try {
                     auth.signInWith(Google)
@@ -78,10 +76,18 @@ class RegisterActivity : AppCompatActivity() {
         button.isEnabled = false
         lifecycleScope.launch {
             try {
-                auth.signUpWith(Email) {
+                val user = auth.signUpWith(Email) {
                     email = emailInput
                     password = passwordInput
                     data = buildJsonObject { put("full_name", name) }
+                }
+
+                if (user != null && user.identities.isNullOrEmpty()) {
+                    // With email confirmation on, Supabase answers "ok" for an email that already
+                    // exists, but with no identities and without sending anything.
+                    toast("This email is already registered. Try logging in.")
+                    button.isEnabled = true
+                    return@launch
                 }
 
                 if (auth.currentSessionOrNull() != null) {

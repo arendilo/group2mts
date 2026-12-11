@@ -13,6 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.group2mts.data.SupabaseProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.snackbar.Snackbar
+import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.providers.Google
@@ -71,7 +73,6 @@ class LoginActivity : AppCompatActivity() {
             val emailInput = findViewById<TextInputEditText>(R.id.etEmail).text.toString().trim()
             val passwordInput = findViewById<TextInputEditText>(R.id.etPassword).text.toString()
 
-            // TODO: validate input and log in once the auth backend is decided
             when {
                 !Patterns.EMAIL_ADDRESS.matcher(emailInput).matches() -> toast("Enter a valid email")
                 passwordInput.isEmpty() -> toast("Enter your password")
@@ -85,7 +86,15 @@ class LoginActivity : AppCompatActivity() {
                             }
                             // navigation happens in the sessionStatus collector
                         } catch (e: Exception) {
-                            toast(friendlyError(e, "Login failed. Please try again."))
+                            if ("email not confirmed" in e.message.orEmpty().lowercase()) {
+                                Snackbar.make(
+                                    findViewById(R.id.main),
+                                    "Please confirm your email first.",
+                                    Snackbar.LENGTH_LONG
+                                ).setAction("Resend") { resendConfirmation(emailInput) }.show()
+                            } else {
+                                toast(friendlyError(e, "Login failed. Please try again."))
+                            }
                             btnLogin.isEnabled = true
                         }
                     }
@@ -94,7 +103,6 @@ class LoginActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnGoogle).setOnClickListener {
-            // TODO: Google sign-in once the auth backend is decided
             lifecycleScope.launch {
                 try {
                     auth.signInWith(Google)
@@ -114,6 +122,17 @@ class LoginActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         client.handleDeeplinks(intent)
+    }
+
+    private fun resendConfirmation(email: String) {
+        lifecycleScope.launch {
+            try {
+                auth.resendEmail(OtpType.Email.SIGNUP, email)
+                toast("Confirmation email sent. Check your inbox.")
+            } catch (e: Exception) {
+                toast(friendlyError(e, "Couldn't send the email. Please try again."))
+            }
+        }
     }
 
     private fun goToMain() {
