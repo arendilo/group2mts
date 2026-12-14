@@ -226,7 +226,7 @@
                                 android:gravity="center"
                                 android:text="Month" />
 
-                            <com.example.group2mts.WheelView
+                            <com.example.group2mts.onboarding.WheelView
                                 android:id="@+id/pickerMonth"
                                 android:layout_width="match_parent"
                                 android:layout_height="120dp" />
@@ -245,7 +245,7 @@
                                 android:gravity="center"
                                 android:text="Day" />
 
-                            <com.example.group2mts.WheelView
+                            <com.example.group2mts.onboarding.WheelView
                                 android:id="@+id/pickerDay"
                                 android:layout_width="match_parent"
                                 android:layout_height="120dp" />
@@ -264,7 +264,7 @@
                                 android:gravity="center"
                                 android:text="Year" />
 
-                            <com.example.group2mts.WheelView
+                            <com.example.group2mts.onboarding.WheelView
                                 android:id="@+id/pickerYear"
                                 android:layout_width="match_parent"
                                 android:layout_height="120dp" />
@@ -302,7 +302,7 @@
                             app:strokeColor="@color/tab_border"
                             app:strokeWidth="1dp">
 
-                            <com.example.group2mts.WheelView
+                            <com.example.group2mts.onboarding.WheelView
                                 android:id="@+id/pickerWeight"
                                 android:layout_width="match_parent"
                                 android:layout_height="120dp" />
@@ -333,7 +333,7 @@
                             app:strokeColor="@color/tab_border"
                             app:strokeWidth="1dp">
 
-                            <com.example.group2mts.WheelView
+                            <com.example.group2mts.onboarding.WheelView
                                 android:id="@+id/pickerHeight"
                                 android:layout_width="match_parent"
                                 android:layout_height="120dp" />

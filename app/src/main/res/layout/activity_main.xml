@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    tools:context=".home.MainActivity">
 
     <!-- ================= Scrollable content ================= -->
     <ScrollView
@@ -163,7 +163,7 @@
                         android:layout_height="180dp"
                         android:layout_marginTop="8dp">
 
-                        <com.example.group2mts.GlassProgressView
+                        <com.example.group2mts.home.GlassProgressView
                             android:id="@+id/glassProgress"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent" />

@@ -1,5 +1,8 @@
 package com.example.group2mts.data
 
+import com.example.group2mts.service.Coordinates
+import com.example.group2mts.service.GoalCalculator
+import com.example.group2mts.service.WeatherService
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest

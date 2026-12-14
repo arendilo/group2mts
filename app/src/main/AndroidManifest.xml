@@ -17,10 +17,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Group2mts">
         <activity
-            android:name=".MainActivity"
+            android:name=".home.MainActivity"
             android:exported="true" />
         <activity
-            android:name=".WelcomeActivity"
+            android:name=".auth.WelcomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,7 +29,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".LoginActivity"
+            android:name=".auth.LoginActivity"
             android:exported="true"
             android:launchMode="singleTop">
         <intent-filter>
@@ -40,39 +40,39 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".RegisterActivity"
+            android:name=".auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".HistoryActivity"
+            android:name=".history.HistoryActivity"
             android:exported="true" />
 
         <activity
-            android:name=".LogDrinkActivity"
+            android:name=".drink.LogDrinkActivity"
             android:exported="false" />
         <activity
-            android:name=".DrinkShelfActivity"
+            android:name=".drink.DrinkShelfActivity"
             android:exported="false" />
         <activity
-            android:name=".AddBeverageActivity"
+            android:name=".drink.AddBeverageActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ProfileActivity"
+            android:name=".profile.ProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".OnboardingActivity"
+            android:name=".onboarding.OnboardingActivity"
             android:exported="false" />
         <activity
-            android:name=".RemindersActivity"
+            android:name=".onboarding.RemindersActivity"
             android:exported="false" />
 
         <receiver
-            android:name=".ReminderReceiver"
+            android:name=".service.ReminderReceiver"
             android:exported="false" />
         <receiver
-            android:name=".BootReceiver"
+            android:name=".service.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
