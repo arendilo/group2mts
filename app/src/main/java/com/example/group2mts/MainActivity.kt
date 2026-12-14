@@ -42,6 +42,7 @@ import kotlin.math.roundToInt
 
 // One "sip" the user logged. consumedMl = volume yang diminum (dan dihitung ke target)
 data class DrinkRecord(
+    val id: String?,          // the row id in the database, needed to delete it
     val name: String,
     val colorHex: String,
     val consumedMl: Int,
@@ -283,6 +284,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun DrinkLog.toRecord() = DrinkRecord(
+        id = id,
         name = drinkName,
         colorHex = colorHex,
         consumedMl = consumedMl,
@@ -339,7 +341,32 @@ class MainActivity : AppCompatActivity() {
 
             row.findViewById<TextView>(R.id.tvRecordAmount).text =
                 String.format(Locale.US, "%,d ml", record.consumedMl)
+
+            row.findViewById<View>(R.id.btnRecordDelete).setOnClickListener {
+                RemoveBeverageDialog.show(
+                    this,
+                    String.format(Locale.US, "%,d ml of %s", record.consumedMl, record.name),
+                    "It will be taken out of your history and today's total."
+                ) { deleteRecord(record) }
+            }
             list.addView(row)
+        }
+    }
+
+    // Deletes one log in the database, then reloads today's list so the total,
+    // the percent and the glass all update together.
+    private fun deleteRecord(record: DrinkRecord) {
+        val id = record.id ?: return
+        lifecycleScope.launch {
+            try {
+                repo.deleteLog(id)
+                reloadLogs()
+                toast("Drink removed")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast(e.message ?: "Could not delete this drink")
+            }
         }
     }
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()

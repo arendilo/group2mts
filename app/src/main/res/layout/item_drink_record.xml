@@ -69,5 +69,16 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             tools:text="500 ml" />
+
+        <!-- Trash can. MainActivity asks "Remove?" before deleting. Same icon + red as History. -->
+        <ImageView
+            android:id="@+id/btnRecordDelete"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Delete"
+            android:padding="9dp"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/logout_red" />
     </LinearLayout>
 </LinearLayout>
